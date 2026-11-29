@@ -298,8 +298,21 @@ apt's node and never on NVM's:
   one, because two `ob sync` processes on one vault conflict. Then check
   `Fully synced` before removing the old install.
 - A vault somewhere other than `~/work/vault` (older machines: `~/marks-vault`):
-  report it. Moving it is **(ask)**: stop the service, `mv` the folder, run
-  `ob sync-setup --path ~/work/vault` again, and start it.
+  report it. Moving it is **(ask)**: stop the service, `mv` the folder, point ob at
+  the new path, install the unit (the table below) and start it. Then check
+  `Fully synced` in the journal.
+- To point ob at the new path, change `vaultPath` in
+  `~/.config/obsidian-headless/sync/<vault id>/config.json`. That's the only place
+  ob stores the path, so `ob sync-list-local` shows the new one straight away.
+  The file holds the vault's encryption key: edit it with `jq`, never print it,
+  keep it mode `600`, and don't leave a copy behind:
+  ```bash
+  f=~/.config/obsidian-headless/sync/<vault id>/config.json
+  jq --arg p ~/work/vault '.vaultPath = $p' "$f" > "$f.new" && chmod 600 "$f.new" && mv "$f.new" "$f"
+  ```
+  This keeps the sync settings and the sync state (`state.db`, next to it), and
+  needs no password. Running `ob sync-setup --path ~/work/vault` again also works,
+  but it asks for the encryption password (interactive: the user runs it).
 
 **The service:**
 
