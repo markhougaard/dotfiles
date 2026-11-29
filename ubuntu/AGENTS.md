@@ -22,6 +22,10 @@ Pi), is described in that repo, not here.
   whose unit is already installed counts as applying (`claude-rc.service` in
   `~/.config/systemd/user/` means `claude-host.md`). Work through them in that
   order: this file, then `vm.md`/`metal.md`, then the roles.
+- **Exception: a Proxmox VE host** (Debian, `pveversion` runs). Read
+  `ubuntu/roles/proxmox-host.md` first. It applies there whether or not the user
+  names it, and it changes which items below apply (no NVM, Claude Code, tk or ob)
+  and how (as root, without `sudo`).
 - **Check** ("does this box match?"): run every check, change nothing, and report.
 - **Apply** ("set this box up", "make it match"): run every check, fix the ones that
   fail in the order listed, then run the checks again. Ask before any step marked

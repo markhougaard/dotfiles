@@ -1,0 +1,62 @@
+# Role: Proxmox host
+
+A Proxmox VE node (`pve1`, Proxmox VE 9 on Debian 13). It only runs guests. Work
+happens inside them, so the host gets the shell from `ubuntu/AGENTS.md` and nothing
+for development. Fewer extras on the host means less that can break when Proxmox
+updates. A machine is one if `pveversion` runs.
+
+**Read this before applying `AGENTS.md`**: it changes which items there apply,
+and how. `metal.md` applies as usual (nothing required).
+
+## Changes to how AGENTS.md is applied
+
+- **The user is `root`.** Proxmox is run as root (`pct`, `qm`, the web UI as
+  `root@pam`). `$HOME` is `/root`. There's no `sudo` on a Proxmox host and none is
+  installed: run the commands that `AGENTS.md` gives with `sudo` without it, as
+  root. So `chsh -s "$(command -v zsh)" root` for item 2.
+- **Debian, not Ubuntu.** Every package in item 1 is in Debian 13. Ubuntu's
+  `/etc/zsh/zshrc` behaviour that `ubuntu/home/.zshenv` works around doesn't
+  matter here, and the file is harmless.
+- **apt on Proxmox:**
+  - Only the Debian and Proxmox repositories, never an Ubuntu one or a PPA.
+  - Upgrade with `apt full-upgrade`, never `apt upgrade`. The plain form holds back
+    the package changes Proxmox updates need.
+  - If apt ever wants to remove `proxmox-ve`, stop and answer no. Removing it
+    removes Proxmox.
+- **No `gh auth login`.** `gh` is installed (item 1), because
+  `ubuntu/home/.gitconfig.local` names it, but a GitHub token doesn't belong on the
+  hypervisor. The dotfiles repo is public and clones over https without it.
+- **Leave `/root/.ssh` alone.** Proxmox links `authorized_keys` to
+  `/etc/pve/priv/authorized_keys` (shared by the cluster) and keeps its own
+  `id_rsa` there. `link.sh` doesn't touch `~/.ssh`. Don't add anything there either.
+
+## Which AGENTS.md items apply
+
+| Item | Here | Why |
+|---|---|---|
+| Where things live | `~/dotfiles` only. No `~/work` | Nothing is worked on on the host |
+| 1. apt packages | Yes, without `build-essential`, `nodejs`, `npm` | No compiling or node on the host |
+| 2. zsh login shell | Yes, for root | bash stays installed. Proxmox's scripts don't use root's login shell |
+| 3. oh-my-zsh, plugins, Pure | Yes | The point of this role: the same prompt and colours as everywhere else |
+| 4. NVM | **Skip** | No node on the host |
+| 5. diff-so-fancy | Yes | `home/.gitconfig` uses it as the pager |
+| 6. dotfiles linked | Yes | |
+| 7. GnuPG | Yes | No secret key, as everywhere |
+| 8. ssh-agent from systemd | Yes | Without it `home/.zshrc` starts an `ssh-agent` in every root shell (web console included) that never exits |
+| 9. Claude Code | **Skip** | Claude runs in a guest (an Ubuntu VM with the `claude-host` role), not as root on the hypervisor |
+| 10. tk | **Skip** | No repos with tickets on the host |
+| 11. ob | **Skip** | The vault isn't synced to the host |
+| 12. FHS and XDG | Yes, with the exceptions below | |
+
+In a check, report the skipped items as "skipped: Proxmox host", not as failures.
+
+## Item 12 exceptions on a Proxmox host
+
+- `/`: ZFS pools are mounted at the top level by default (`/rpool`, and
+  one directory per extra pool). They come from Proxmox and ZFS. Report them only
+  if no `zpool list` entry matches.
+- `/root`: whatever the Proxmox installer creates there, listed here once a check
+  finds it, each with a reason. Anything else is reported as usual.
+
+Nothing is required in this file beyond `AGENTS.md`. Add an item here when a
+Proxmox host needs something the other machines don't.
