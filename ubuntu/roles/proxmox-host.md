@@ -50,6 +50,13 @@ and how. `metal.md` applies as usual (nothing required).
 
 In a check, report the skipped items as "skipped: Proxmox host", not as failures.
 
+**Tickets for the host are tracked somewhere else.** They live in the vault's
+`Tickets/` (`machine: pve1`), and the host has no vault, no `tk` and no Claude
+(items 9–11). Don't install any of them to work on a ticket here: the user runs
+the commands on the host as root, then pastes the output into a session on a
+machine that has the vault (a guest, the Pi, the Mac). Notes and `tk close` are
+done from there.
+
 ## Item 12 exceptions on a Proxmox host
 
 - `/`: ZFS pools are mounted at the top level by default (`/rpool`, and
