@@ -68,4 +68,5 @@
   "git.openRepositoryInParentFolders": "always",
   "gitlens.views.branches.branches.layout": "list",
   "claudeCode.preferredLocation": "panel",
+  "hediet.vscode-drawio.resizeImages": null,
 }
