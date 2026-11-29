@@ -59,11 +59,26 @@ done from there.
 
 ## Item 12 exceptions on a Proxmox host
 
-- `/`: ZFS pools are mounted at the top level by default (`/rpool`, and
-  one directory per extra pool). They come from Proxmox and ZFS. Report them only
-  if no `zpool list` entry matches.
-- `/root`: whatever the Proxmox installer creates there, listed here once a check
-  finds it, each with a reason. Anything else is reported as usual.
+Found on `pve1` (Proxmox VE 9.3) in the first check, 2026-11-29. Report
+anything else as usual.
+
+| Allowed | What it is | Never |
+|---|---|---|
+| `/rpool`, `/<pool>` at the top of `/` | ZFS pool mountpoints (`zfs list -H -o mountpoint`). Report one only if no pool matches | |
+| `/usr/local/lib/systemd/network/50-pmx-<nic>.link` | Proxmox 9's network interface pinning: gives each NIC a fixed name (`nic0`, `nic1`) that the bridges in `/etc/network/interfaces` use | delete or rename them. The NICs would get their kernel names back and `vmbr0` would lose its port |
+| `/root/.forward` | `\|/usr/libexec/proxmox-mail-forward`: hands root's mail (backup, update and ZFS alerts) to Proxmox's notification system | edit or remove it, or the alerts stop |
+
+`/root/.bashrc` and `/root/.profile` are the usual `/etc/skel` files, already
+allowed by `AGENTS.md`. `/usr/sbin/grub-install.real` is a diversion by
+`proxmox-kernel-helper`, which item 12's `/usr` check already allows.
+
+**Not allowed, but expected once:** the installer leaves
+`/usr/sbin/fake-start-stop-daemon`, a 61-byte `#!/bin/sh` that prints "fake
+start-stop-daemon called" and does nothing. It's swapped in during install so
+services don't start in the half-built system, and it isn't a diversion
+(`dpkg-divert --list` doesn't name it). Report it. Removing it is **(ask)**:
+check first that nothing refers to it
+(`grep -rl fake-start-stop-daemon /etc /usr/lib/systemd /usr/share/perl5`).
 
 Nothing is required in this file beyond `AGENTS.md`. Add an item here when a
 Proxmox host needs something the other machines don't.

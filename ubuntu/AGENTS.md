@@ -351,13 +351,19 @@ delete anything not covered by items 3–6 are **(ask)**.
 ```bash
 comm -23 \
   <(find /usr/bin /usr/sbin /usr/lib /usr/lib64 /usr/libexec /usr/include /usr/share -mindepth 1 -maxdepth 1 2>/dev/null | sort) \
-  <(cat /var/lib/dpkg/info/*.list | sed -E 's#^/(bin|sbin|lib|lib64)/#/usr/\1/#' | sort -u) |
+  <( { cat /var/lib/dpkg/info/*.list
+       dpkg-divert --list | sed -nE 's/^(local )?diversion of .* to ([^ ]+)( by .*)?$/\2/p'
+     } | sed -E 's#^/(bin|sbin|lib|lib64)/#/usr/\1/#' | sort -u) |
 while read -r f; do [[ "$(readlink "$f")" == /etc/alternatives/* ]] || echo "$f"; done
 ```
 
 The `sed` maps the old `/bin`, `/lib` paths in dpkg's lists onto `/usr` (Ubuntu's
 `/bin` is a link to `/usr/bin`). `/etc/alternatives` links come from
-`update-alternatives`, not from a package's file list. For anything found: report
+`update-alternatives`, not from a package's file list. A **diversion** is a file
+a package moved out of the way to put its own in its place (Proxmox:
+`/usr/sbin/grub-install` → `grub-install.real`, by `proxmox-kernel-helper`).
+The moved original isn't in any file list under its new name, so the
+`dpkg-divert --list` line adds those names. For anything found: report
 it, and what installed it if that can be found. Reinstalling it into `/usr/local`
 (system-wide) or `~/.local` (one user) is **(ask)**.
 
