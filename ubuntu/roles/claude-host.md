@@ -52,7 +52,9 @@ on its own socket (`tmux -L claude`), and restarts claude whenever it exits.
   `claude exited (69)`. The old process hasn't let go of `~/work` yet, and the
   loop's retry 5 s later succeeds. That's expected. It's a problem only if it
   repeats: then another `claude remote-control` is serving `~/work`
-  (`pgrep -af 'claude remote-control'`), so report it.
+  (`pgrep -ax claude | grep ' remote-control'` lists more than one; `-x` matches
+  only processes named `claude`, not the tmux and zsh wrappers whose command line
+  contains the same words), so report it.
 - To look at the session by hand: `tmux -L claude attach -t claude`, and detach with
   `Ctrl+A d` (the prefix from `.tmux.conf`).
 
