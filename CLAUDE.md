@@ -39,9 +39,11 @@ macos/
   install.sh
 ubuntu/
   home/
+    .zshenv             skip_global_compinit (Ubuntu's /etc/zsh/zshrc runs its own)
+    .zshrc.pre.local    XDG paths: oh-my-zsh, Pure, NVM, history, caches (item 12)
     .zprofile           pyenv shims (guarded)
     .zshrc.local        vim EDITOR
-    .gitconfig.local    vim as editor
+    .gitconfig.local    vim as editor; linked to ~/.config/git/config.local
   bin/ob                ob wrapper: pins obsidian-headless to apt's node
   systemd/
     obsidian-sync.service  continuous Obsidian Sync of ~/work/vault; copied, not linked
@@ -61,9 +63,16 @@ link.sh                 Symlinks home/ then <platform>/home/ into $HOME,
 ## Key Patterns
 
 - **Plain repo + symlinks**: `link.sh [macos|ubuntu]` links `home/` first, then the
-  platform directory on top. Existing files are moved to
-  `~/.dotfiles-backup/<timestamp>/`, keeping their path under `$HOME` so two files
+  platform directory on top. Existing files are moved to a backup folder
+  (Ubuntu: `~/.local/state/dotfiles/backup/<timestamp>/`, macOS:
+  `~/.dotfiles-backup/<timestamp>/`), keeping their path under `$HOME` so two files
   with the same basename can't collide. Idempotent; supports `--dry-run`.
+- **Relocated home/ files**: a `home/` file that the platform's `links.conf` also
+  lists is linked only there, and its old top-level link is removed. Ubuntu uses
+  this to put `.gitconfig`, `.gitignore_global`, `.tmux.conf` and `.gitconfig.local`
+  in `~/.config/{git,tmux}/`. The Mac lists none, so it keeps them at the top of
+  `$HOME`. A real file at the old top-level path is reported as `SHADOW` and left
+  alone.
 - **Two link mechanisms**: the `home/` convention covers dotfiles at the top level of
   `$HOME`. Anything deeper (VS Code's `Library/Application Support/...`) goes in a
   `links.conf` as `<source> <destination>` — first field is the source, the rest of
@@ -88,12 +97,18 @@ link.sh                 Symlinks home/ then <platform>/home/ into $HOME,
   or not — those aren't ours to remove.
 - **Shared base, platform fragments**: two files with the same name can't both be
   linked, so the shared files load platform ones by name — `home/.zshrc` sources
-  `~/.zshrc.pre.local` (top, currently unused but kept as a hook for anything that
-  must load before oh-my-zsh) and `~/.zshrc.local` (bottom); `home/.gitconfig` ends
-  with `[include] path = ~/.gitconfig.local`. Put anything cross-platform in `home/`
+  `~/.zshrc.pre.local` (top, before oh-my-zsh: Ubuntu sets its XDG paths there) and
+  `~/.zshrc.local` (bottom); `home/.gitconfig` ends with an `[include]` of
+  `~/.gitconfig.local` (macOS) and `~/.config/git/config.local` (Ubuntu). A
+  missing include is ignored. Put anything cross-platform in `home/`
   and only the divergence in the platform fragment.
 - **Oh-My-Zsh** with plugins: git, zsh-autosuggestions, zsh-syntax-highlighting, zsh-z.
-- **Pure prompt** installed to `$HOME/.zsh/pure`.
+- **XDG on Ubuntu, not yet on macOS**: the shared `.zshrc` uses `${ZSH:-~/.oh-my-zsh}`,
+  `${NVM_DIR:-~/.nvm}` and `${PURE_DIR:-~/.zsh/pure}`. Ubuntu's `.zshrc.pre.local`
+  sets the first, `~/.local/share/...`, and the Mac gets the defaults. Keep that
+  pattern for anything shared: an XDG path set in the Ubuntu fragment, today's
+  path as the fallback. The Mac moves to XDG later.
+- **Pure prompt** in `~/.local/share/zsh/pure` (Ubuntu) or `~/.zsh/pure` (macOS).
 - **NVM**: the default node version goes straight on `PATH`; `nvm.sh` only loads on
   first actual `nvm` call (~300ms saved per shell). `.nvmrc` auto-switching walks up
   the tree in pure zsh, so a `cd` into a directory without `.nvmrc` costs nothing.
@@ -144,4 +159,5 @@ link.sh                 Symlinks home/ then <platform>/home/ into $HOME,
   the link. If an update ever replaces one with a plain file, `./link.sh --dry-run`
   shows it as needing re-linking.
 - `z` comes only from the `zsh-z` plugin. The rupa/z formula was removed — both read
-  `~/.z`, so one implementation covers macOS and Ubuntu and the history carries over.
+  the same file format, so one implementation covers both platforms. The data file
+  is `~/.z` on macOS and `~/.local/state/zsh/z` on Ubuntu (`ZSHZ_DATA`).

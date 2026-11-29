@@ -43,7 +43,13 @@ if [[ ! -d "$REPO/$PLATFORM/home" ]]; then
   exit 1
 fi
 
-BACKUP="$HOME/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
+# Ubuntu keeps state where the XDG Base Directory spec puts it (ubuntu/AGENTS.md,
+# item 12). The Mac keeps its old location until it is migrated too.
+if [[ "$PLATFORM" == ubuntu ]]; then
+  BACKUP="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/backup/$(date +%Y%m%d-%H%M%S)"
+else
+  BACKUP="$HOME/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
+fi
 
 # Missing sources / malformed manifest lines. Reported as they are found, then
 # turned into a non-zero exit at the end.
@@ -123,12 +129,48 @@ link_one() {
   print "  link    $label"
 }
 
+# Sources that the platform's links.conf links somewhere else. A home/ file
+# listed there (Ubuntu: .gitconfig -> ~/.config/git/config) is linked only to that
+# destination, not also to the top level of $HOME. Filled in before link_dir runs.
+typeset -a RELOCATED=()
+collect_relocated() {
+  local file="$1" line src
+  [[ -r "$file" ]] || return 0
+  while IFS= read -r line; do
+    [[ -z "${line//[[:space:]]/}" || "$line" == \#* ]] && continue
+    src="${file:h}/${line%%[[:space:]]*}"
+    RELOCATED+=("${src:a}")
+  done < "$file"
+}
+
 link_dir() {
-  local dir="$1" src
+  local dir="$1" src dest
   # .[!.]* excludes . and ..; (N) yields nothing instead of erroring on no match.
   for src in "$dir"/.[!.]*(N); do
+    if (( ${RELOCATED[(Ie)$src]} )); then
+      unlink_top "$src" "$HOME/${src:t}"
+      continue
+    fi
     link_one "$src" "$HOME/${src:t}" "${src:t}"
   done
+}
+
+# A relocated file's old top-level link is removed. A real file in its place is
+# reported, never touched: it would shadow the relocated one (git and tmux read
+# ~/.gitconfig and ~/.tmux.conf before their ~/.config files).
+unlink_top() {
+  local src="$1" dest="$2"
+  if [[ -L "$dest" && "$(readlink "$dest")" == "$src" ]]; then
+    if $DRY_RUN; then
+      print "  would remove moved      ${dest:t} (linked elsewhere by $PLATFORM/links.conf)"
+    else
+      rm "$dest"
+      print "  moved   ${dest:t} (linked elsewhere by $PLATFORM/links.conf)"
+    fi
+  elif [[ -e "$dest" || -L "$dest" ]]; then
+    print -u2 "  SHADOW  ${dest:t}: ${dest/#$HOME/~} is not our link, and it would be read instead of the relocated file"
+    PROBLEMS=$(( PROBLEMS + 1 ))
+  fi
 }
 
 # links.conf format: one "<repo-relative source> <destination>" pair per line.
@@ -159,7 +201,10 @@ link_manifest() {
     dest="${dest//\$HOME/$HOME}"
     label="${dest/#$HOME/~}"
 
-    link_one "${file:h}/$src" "$dest" "$label"
+    # :a resolves "..", so a source like ../home/.gitconfig gets the same path
+    # as the home/ file itself, and the link reads cleanly.
+    src="${file:h}/$src"
+    link_one "${src:a}" "$dest" "$label"
   done < "$file"
 }
 
@@ -202,6 +247,8 @@ prune_stale() {
 
 print "platform: $PLATFORM"
 $DRY_RUN && print "DRY RUN - nothing will change"
+
+collect_relocated "$REPO/$PLATFORM/links.conf"
 
 print "shared (home/):"
 link_dir "$REPO/home"

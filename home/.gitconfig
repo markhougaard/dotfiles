@@ -57,5 +57,8 @@
 	new = green bold
 	whitespace = red reverse
 # Platform-specific overrides. Later values win, so this must stay last.
+# A missing include is ignored: the Mac has ~/.gitconfig.local, and Ubuntu has
+# ~/.config/git/config.local (XDG, ubuntu/links.conf).
 [include]
 	path = ~/.gitconfig.local
+	path = ~/.config/git/config.local

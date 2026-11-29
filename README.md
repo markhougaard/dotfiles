@@ -33,6 +33,10 @@ To look for drift later, ask Claude to check the machine against
 Every Ubuntu machine has the same layout: this repo in `~/dotfiles`, every other
 repo in `~/work/<repo>`, and the Obsidian vault in `~/work/vault`. Nothing else is
 cloned unless a role or you ask for it.
+Outside `$HOME` everything follows the FHS, and inside it the XDG Base Directory
+spec (`~/.config`, `~/.local/share`, `~/.local/state`, `~/.cache`). Item 12 of
+`ubuntu/AGENTS.md` checks both and lists the few files that have to stay at the
+top of `$HOME`, with the reason for each.
 
 This is an ordinary git repo. Use plain `git` in `~/dotfiles` — there is no alias
 and nothing special about your home directory.
@@ -62,12 +66,14 @@ macos/
   install.sh
 ubuntu/
   home/                   Linked on top of home/ on Ubuntu
+    .zshenv               Stops Ubuntu's global compinit (one compinit, no ~/.zcompdump)
+    .zshrc.pre.local      XDG paths for oh-my-zsh, Pure, NVM, history and caches
     .zprofile
     .zshrc.local          vim as EDITOR
-    .gitconfig.local      vim as editor
+    .gitconfig.local      vim as editor (linked to ~/.config/git/config.local)
   bin/ob                  Runs ob (Obsidian Sync) on apt's node, whatever NVM is set to
   systemd/                User units, copied to ~/.config/systemd/user/
-  links.conf              ~/.local/bin/ob
+  links.conf              ~/.local/bin/ob, and git/tmux config into ~/.config
   AGENTS.md               The state every Ubuntu machine should be in, and how to check it
   vm.md                   Only on a VM: Proxmox settings, guest agent, unused services
   metal.md                Only on real hardware (nothing yet)
@@ -80,7 +86,13 @@ link.sh                 Symlinks home/ then <platform>/home/ into $HOME
 
 `link.sh` symlinks every dotfile in `home/` into `$HOME`, then does the same for
 `<platform>/home/`, so platform files land alongside the shared ones. Anything
-already at a destination is moved to `~/.dotfiles-backup/<timestamp>/` first.
+already at a destination is moved to a backup folder first:
+`~/.local/state/dotfiles/backup/<timestamp>/` on Ubuntu, and
+`~/.dotfiles-backup/<timestamp>/` on macOS.
+
+A `home/` file that the platform's `links.conf` also lists is linked only to that
+destination. Ubuntu keeps git's and tmux's config in `~/.config` this way, while
+the Mac still gets `~/.gitconfig` and `~/.tmux.conf`.
 
 ```zsh
 ./link.sh              # detect platform from uname
@@ -134,10 +146,12 @@ platform ones by name rather than being overwritten:
 
 - `home/.zshrc` sources `~/.zshrc.local` at the bottom, and `~/.zshrc.pre.local`
   at the top for anything that has to load before oh-my-zsh. Both are guarded, so
-  a platform that supplies neither costs nothing — nothing needs the pre hook
-  today, but it stays for the tools that do.
-- `home/.gitconfig` ends with `[include] path = ~/.gitconfig.local`. Git applies
-  later values last, so the platform file wins.
+  a platform that supplies neither costs nothing. Ubuntu uses the pre hook to put
+  oh-my-zsh, Pure, NVM, history and caches in XDG locations. The shared file falls
+  back to the old paths, which the Mac still uses.
+- `home/.gitconfig` ends with an `[include]` of `~/.gitconfig.local` (macOS) and
+  `~/.config/git/config.local` (Ubuntu). A missing include is ignored, and git
+  applies later values last, so the platform file wins.
 
 Anything genuinely shared — the `ghf`/`mk`/`decode` functions, the NVM lazy-loader
 and `.nvmrc` auto-switching, Pure prompt, plugin list — lives once in `home/`.

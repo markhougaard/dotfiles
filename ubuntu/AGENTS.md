@@ -36,8 +36,12 @@ Pi), is described in that repo, not here.
 
 - Run as the user being set up, never as `sudo claude`. Under sudo `$HOME` is
   `/root`, so everything would land on root. Use `sudo` for single commands.
-- Paths: user tools go in `~/.local/{bin,share}`, never in `/usr/{bin,lib}`. If
-  something has to be system-wide, put it in `/usr/local` (FHS).
+- Paths follow the FHS outside `$HOME` and the XDG Base Directory spec inside it
+  (item 12, which checks both). User tools go in `~/.local/{bin,share}`, never in
+  `/usr/{bin,lib}`. Something that has to be system-wide goes in `/usr/local`. A
+  new tool's config, data, state and cache go in `~/.config`, `~/.local/share`,
+  `~/.local/state` and `~/.cache`, never at the top of `$HOME`. If the tool has no
+  setting for that, add it to item 12's exceptions, with the reason.
 - Versions pinned here are on purpose. To change one, edit this file first, then
   the machine.
 - systemd user units in `ubuntu/systemd/` are **copied** to
@@ -61,7 +65,7 @@ The same on every Ubuntu machine, VM or not:
 | `~/dotfiles` | this repo (`link.sh` and the server's notes expect it here) |
 | `~/work` | Claude's working directory. Every other repo is cloned to `~/work/<repo>` |
 | `~/work/vault` | the Obsidian vault, kept in sync by ob (item 11) |
-| `~/.local/{bin,share}` | user tools (see Rules) |
+| `~/.local/{bin,share,state}`, `~/.config`, `~/.cache` | user tools, config, data, state and cache (XDG, item 12) |
 | `~/.config/<service>/` | a service's credentials (`auth-header`, a token, plus any CA file). Secrets mode `600`, nothing tracked |
 
 - No repo besides this one is cloned by default. A role lists the repos it needs,
@@ -106,28 +110,47 @@ htop jq unzip gh`, plus `nodejs npm` **only where item 11 applies**.
 
 ## 3. oh-my-zsh, plugins and prompt
 
+All of it lives under `~/.local/share` (XDG, item 12).
+`ubuntu/home/.zshrc.pre.local` points zsh at these paths. The shared `.zshrc` falls
+back to `~/.oh-my-zsh` and `~/.zsh/pure`, which is what the Mac still uses.
+
 | Must exist | Source |
 |---|---|
-| `~/.oh-my-zsh/oh-my-zsh.sh` | `sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended --keep-zshrc` |
-| `~/.oh-my-zsh/custom/plugins/zsh-autosuggestions` | `git clone https://github.com/zsh-users/zsh-autosuggestions` |
-| `~/.oh-my-zsh/custom/plugins/zsh-syntax-highlighting` | `git clone https://github.com/zsh-users/zsh-syntax-highlighting.git` |
-| `~/.oh-my-zsh/custom/plugins/zsh-z` | `git clone https://github.com/agkozak/zsh-z` |
-| `~/.zsh/pure` | `git clone https://github.com/sindresorhus/pure.git` |
+| `~/.local/share/oh-my-zsh/oh-my-zsh.sh` | `ZSH=~/.local/share/oh-my-zsh RUNZSH=no CHSH=no sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended --keep-zshrc` |
+| `~/.local/share/oh-my-zsh/custom/plugins/zsh-autosuggestions` | `git clone https://github.com/zsh-users/zsh-autosuggestions` |
+| `~/.local/share/oh-my-zsh/custom/plugins/zsh-syntax-highlighting` | `git clone https://github.com/zsh-users/zsh-syntax-highlighting.git` |
+| `~/.local/share/oh-my-zsh/custom/plugins/zsh-z` | `git clone https://github.com/agkozak/zsh-z` |
+| `~/.local/share/zsh/pure` | `git clone https://github.com/sindresorhus/pure.git` |
 
 - Check: each path exists (plugins and Pure are git checkouts).
+- `ZSH=` is how the installer is told where to install. Without it, it uses
+  `~/.oh-my-zsh`.
 - Use `--keep-zshrc`: without it the installer writes its own `~/.zshrc`, and
   item 6 then has to back it up.
+- Found at the old paths (`~/.oh-my-zsh`, `~/.zsh/pure`)? `mv` them to the new
+  ones, and `rmdir ~/.zsh`. Item 12 reports them until then.
 - None of these are pinned. They update themselves (oh-my-zsh) or by `git pull`.
 
 ## 4. NVM
 
-- Must be: NVM **v0.41.0** in `~/.nvm`.
-- Check: `jq -r .version ~/.nvm/package.json` prints `0.41.0`.
-- Fix: `curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.41.0/install.sh | bash`.
-  Then remove any lines the installer added to `~/.zshrc` or `~/.bashrc`. The shared
-  `home/.zshrc` already loads NVM lazily, and `~/.zshrc` is a link into this repo,
-  so a line added there shows up in `git status`.
-- No NVM node version is required. If `~/.nvm/alias/default` names an installed
+- Must be: NVM **v0.41.0** in `~/.local/share/nvm` (XDG, item 12). `NVM_DIR` comes
+  from `ubuntu/home/.zshrc.pre.local`.
+- Check: `jq -r .version ~/.local/share/nvm/package.json` prints `0.41.0`, and
+  neither `~/.zshrc` nor `~/.bashrc` has an NVM line the installer added.
+- Fix:
+  ```bash
+  mkdir -p ~/.local/share/nvm
+  curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.41.0/install.sh | NVM_DIR=~/.local/share/nvm PROFILE=/dev/null bash
+  ```
+  The directory has to exist first: the installer refuses an `NVM_DIR` that doesn't.
+  `PROFILE=/dev/null` stops it adding lines to `~/.zshrc` or `~/.bashrc`. The
+  shared `home/.zshrc` already loads NVM lazily, and `~/.zshrc` is a link into this
+  repo, so a line added there would show up in `git status`. If lines are there
+  from an earlier install, remove them.
+- Found at the old `~/.nvm`? `mv ~/.nvm ~/.local/share/nvm`, then check that
+  `node --version` still works in a new shell. Node versions are self-contained
+  under `versions/`, and `npm`'s links are relative.
+- No NVM node version is required. If `$NVM_DIR/alias/default` names an installed
   version, `home/.zshrc` puts it first on `PATH`. Otherwise the apt `nodejs` from
   item 11 is used. Switch with `nvm use` as much as you like: `ob` (item 11)
   doesn't use `PATH` to find node, so switching can't break it.
@@ -159,7 +182,15 @@ htop jq unzip gh`, plus `nodejs npm` **only where item 11 applies**.
   alone because another repo owns them on that machine. It is not tracked. Don't
   remove an entry to make the check pass; report it.
 - Fix: `zsh ~/dotfiles/link.sh ubuntu`. It moves anything in the way to
-  `~/.dotfiles-backup/<timestamp>/` and removes stale links into the repo.
+  `~/.local/state/dotfiles/backup/<timestamp>/` and removes stale links into the
+  repo.
+- `.gitconfig`, `.gitignore_global`, `.tmux.conf` and `.gitconfig.local` are linked
+  into `~/.config/git/` and `~/.config/tmux/` (`ubuntu/links.conf`), not to the top
+  of `$HOME`. `link.sh` removes their old top-level links (`moved`). A real file
+  in one of those places is reported as `SHADOW`, because git and tmux would read it
+  instead. Report it and leave it.
+- Two zsh files are Ubuntu-only: `.zshenv` stops Ubuntu's `/etc/zsh/zshrc` running a
+  second `compinit`, and `.zshrc.pre.local` sets the XDG paths (item 12).
 - Do this after items 3–5, so the installers there can't overwrite a linked file.
 
 ## 7. GnuPG
@@ -282,6 +313,89 @@ apt's node and never on NVM's:
 The unit restarts ob 30 s after a crash. More than 5 starts in 10 minutes stops
 it: `systemctl --user reset-failed obsidian-sync` clears that once the cause is fixed.
 
+## 12. Filesystem layout: FHS outside `$HOME`, XDG inside it
+
+Everything goes where the standards say, so every machine looks the same and
+nothing collects in places no one checks. Outside `$HOME` that's the
+[FHS 3.0](https://refspecs.linuxfoundation.org/FHS_3.0/fhs/index.html). Inside it,
+it's the [XDG Base Directory spec](https://specifications.freedesktop.org/basedir-spec/latest/)
+with `file-hierarchy(7)`. Run every check after items 1–11. Fixes that move or
+delete anything not covered by items 3–6 are **(ask)**.
+
+**System (FHS).**
+
+| Must be | Check |
+|---|---|
+| everything in `/usr` comes from a package | the command below prints nothing |
+| `/usr/local` has only the empty directories Ubuntu creates, or what a repo documents | `find /usr/local -mindepth 1 -not -type d -not -path /usr/local/man` prints nothing (or only documented files). `/usr/local/man -> share/man` is Ubuntu's, and the FHS allows it |
+| `/opt` has one directory per add-on package, each one documented by a repo | `ls -A /opt` is empty here. The server's `/opt/multisite` is documented by its repo |
+| `/` has only FHS directories | `ls -A /` lists nothing beyond `bin boot dev etc home lib lib64 lost+found media mnt opt proc root run sbin srv sys tmp usr var`. Allowed extras: `snap` (snapd creates it; empty when there are no snaps), `swap.img` (the installer's swap file), `cdrom` |
+
+```bash
+comm -23 \
+  <(find /usr/bin /usr/sbin /usr/lib /usr/lib64 /usr/libexec /usr/include /usr/share -mindepth 1 -maxdepth 1 2>/dev/null | sort) \
+  <(cat /var/lib/dpkg/info/*.list | sed -E 's#^/(bin|sbin|lib|lib64)/#/usr/\1/#' | sort -u) |
+while read -r f; do [[ "$(readlink "$f")" == /etc/alternatives/* ]] || echo "$f"; done
+```
+
+The `sed` maps the old `/bin`, `/lib` paths in dpkg's lists onto `/usr` (Ubuntu's
+`/bin` is a link to `/usr/bin`). `/etc/alternatives` links come from
+`update-alternatives`, not from a package's file list. For anything found: report
+it, and what installed it if that can be found. Reinstalling it into `/usr/local`
+(system-wide) or `~/.local` (one user) is **(ask)**.
+
+**Home (XDG).**
+
+| Kind | Where | `ubuntu/home/.zshrc.pre.local` points these here |
+|---|---|---|
+| config | `~/.config` | git, tmux (through `ubuntu/links.conf`) |
+| data, programs | `~/.local/share`, `~/.local/bin` | oh-my-zsh, Pure, NVM, diff-so-fancy, ob |
+| state | `~/.local/state` | zsh history and `z`, less, node and python history, wget's HSTS file, `link.sh` backups |
+| cache | `~/.cache` | the completion dump, oh-my-zsh's cache, npm's cache |
+
+- Check: the top of `$HOME` holds only the entries below. Anything else is
+  reported:
+  `comm -23 <(ls -A ~ | sort) <(printf '%s\n' <the names below> | sort)`.
+
+| Allowed at the top of `$HOME` | Why it can't move |
+|---|---|
+| `.config` `.local` `.cache` | the XDG directories themselves |
+| `dotfiles` `work` | content ("Where things live") |
+| `.zshenv` `.zshrc` `.zprofile` `.zshrc.local` `.zshrc.pre.local` | zsh reads startup files only from `$ZDOTDIR`, and setting that takes a `~/.zshenv` anyway |
+| `.bashrc` `.bash_logout` `.profile` `.bash_history` | from `/etc/skel`, and bash has no XDG support. bash isn't the login shell, so they're left alone |
+| `.hushlogin` | `login` only looks in `$HOME` |
+| `.ssh` | OpenSSH reads only `~/.ssh` |
+| `.gnupg` | gpg's default home. Moving it with `GNUPGHOME` changes where the agent socket is, for every tool that talks to it |
+| `.claude` `.claude.json` | Claude Code's own config, credentials and session state |
+| `.sudo_as_admin_successful` | written by `sudo` |
+
+- Check: `~/.local` holds only `bin`, `share`, `state` and `lib`
+  (`file-hierarchy(7)`). There's no `~/.local/opt`, for example: an old ob setup put
+  a node tarball there (item 11).
+- Check: `ls -A ~/.local/share/zsh ~/.local/state/zsh ~/.cache/zsh` works, and the
+  old paths `~/.oh-my-zsh`, `~/.zsh`, `~/.nvm`, `~/.npm`, `~/.zcompdump*`,
+  `~/.zsh_history`, `~/.z` and `~/.dotfiles-backup` don't exist.
+- Fix, for a machine set up before this item **(ask)**: items 3 and 4 move
+  oh-my-zsh, Pure and NVM. Then:
+  ```bash
+  mkdir -p ~/.local/state/zsh ~/.local/state/dotfiles ~/.cache
+  [ -f ~/.zsh_history ] && mv ~/.zsh_history ~/.local/state/zsh/history
+  [ -f ~/.z ] && mv ~/.z ~/.local/state/zsh/z
+  [ -d ~/.npm ] && mv ~/.npm ~/.cache/npm
+  [ -d ~/.dotfiles-backup ] && mv ~/.dotfiles-backup ~/.local/state/dotfiles/backup
+  rm -f ~/.zcompdump ~/.zcompdump-*          # a cache; rebuilt on the next shell
+  zsh ~/dotfiles/link.sh ubuntu               # git/tmux configs move to ~/.config
+  ```
+  Then open a new login shell and check: the prompt is Pure, `node --version` works,
+  `git config --show-origin user.name` names `~/.config/git/config`, and nothing new
+  has appeared at the top of `$HOME`.
+- A new entry at the top of `$HOME` usually means a tool wrote its default path.
+  Look for its XDG setting, which is usually an environment variable, and add it to
+  `ubuntu/home/.zshrc.pre.local`. If it has none, add it to the table above, with
+  the reason.
+- `.zshrc.pre.local` is only read by interactive zsh. A cron job or a `zsh -c` gets
+  the tools' defaults and could recreate an old path. If that happens, report it.
+
 ## Then: `vm.md` or `metal.md`, and the roles
 
 See "How to use this file" at the top.
@@ -313,5 +427,5 @@ On a new server set up as root, create a non-root user to work as:
 3. Give them their own clone of the dotfiles in `~<user>/dotfiles`. Don't share
    root's: a shared repo has to be readable by everyone, and pruning stale links
    assumes one owner.
-4. Apply items 2–11 as that user (`sudo -iu <user>`), then `vm.md`/`metal.md` and
+4. Apply items 2–12 as that user (`sudo -iu <user>`), then `vm.md`/`metal.md` and
    the roles. They run `claude` and `gh auth login` once themselves.

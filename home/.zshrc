@@ -6,8 +6,9 @@
 # the moment; drop a .zshrc.pre.local in <platform>/home/ if a tool needs it.
 [[ -f "$HOME/.zshrc.pre.local" ]] && source "$HOME/.zshrc.pre.local"
 
-# Path to your oh-my-zsh installation.
-export ZSH="$HOME/.oh-my-zsh"
+# Path to your oh-my-zsh installation. Ubuntu's .zshrc.pre.local sets an XDG path;
+# without one (the Mac) it is the installer's default.
+export ZSH="${ZSH:-$HOME/.oh-my-zsh}"
 
 # Which plugins would you like to load?
 # Standard plugins can be found in ~/.oh-my-zsh/plugins/*
@@ -31,7 +32,8 @@ ZSH_DISABLE_COMPFIX="true"
 
 source $ZSH/oh-my-zsh.sh
 
-export NVM_DIR="$HOME/.nvm"
+# Ubuntu's .zshrc.pre.local sets an XDG path; otherwise NVM's default.
+export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
 
 # Locate nvm.sh wherever this machine keeps it (git install, Homebrew, Intel Homebrew).
 for _nvm_candidate in \
@@ -132,7 +134,8 @@ decode () {
 }
 
 # Pure prompt
-fpath+=$HOME/.zsh/pure
+# PURE_DIR comes from Ubuntu's .zshrc.pre.local; otherwise the old location.
+fpath+=${PURE_DIR:-$HOME/.zsh/pure}
 autoload -U promptinit; promptinit
 prompt pure
 

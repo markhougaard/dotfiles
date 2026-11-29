@@ -1,0 +1,37 @@
+# Ubuntu: keep tool data out of the top of $HOME, where the XDG Base Directory
+# spec puts it (ubuntu/AGENTS.md, item 12). Sourced from the top of the shared
+# ~/.zshrc, before oh-my-zsh. The Mac has no .zshrc.pre.local, so it keeps the
+# defaults the shared .zshrc falls back to (~/.oh-my-zsh, ~/.nvm, ~/.zsh/pure, ~/.z).
+#
+# Only interactive zsh reads this. Non-interactive shells (cron, `zsh -c`) get the
+# tools' defaults. Claude's Bash tool snapshots an interactive shell, so it gets these.
+
+export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
+export XDG_DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
+export XDG_STATE_HOME="${XDG_STATE_HOME:-$HOME/.local/state}"
+export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}"
+
+# zsh and oh-my-zsh
+export ZSH="$XDG_DATA_HOME/oh-my-zsh"
+ZSH_CACHE_DIR="$XDG_CACHE_HOME/oh-my-zsh"
+ZSH_COMPDUMP="$XDG_CACHE_HOME/zsh/zcompdump-${HOST%%.*}-$ZSH_VERSION"
+HISTFILE="$XDG_STATE_HOME/zsh/history"
+ZSHZ_DATA="$XDG_STATE_HOME/zsh/z"
+PURE_DIR="$XDG_DATA_HOME/zsh/pure"
+
+# node and npm
+export NVM_DIR="$XDG_DATA_HOME/nvm"
+export npm_config_cache="$XDG_CACHE_HOME/npm"
+export NODE_REPL_HISTORY="$XDG_STATE_HOME/node/repl_history"
+
+# Other tools that would otherwise drop a history file in $HOME
+export LESSHISTFILE="$XDG_STATE_HOME/less/history"
+export PYTHON_HISTORY="$XDG_STATE_HOME/python/history"
+alias wget='wget --hsts-file="$XDG_STATE_HOME/wget/hsts"'
+
+# The tools create their files but not these directories. [[ -d ]] first, so an
+# existing setup costs no mkdir process per shell.
+for _xdg_dir in "$XDG_STATE_HOME"/{zsh,node,less,python,wget} "$XDG_CACHE_HOME/zsh"; do
+  [[ -d "$_xdg_dir" ]] || mkdir -p "$_xdg_dir"
+done
+unset _xdg_dir
