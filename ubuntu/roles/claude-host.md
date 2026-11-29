@@ -45,6 +45,14 @@ on its own socket (`tmux -L claude`), and restarts claude whenever it exits.
   of an apply, say so first, and tell the user to reconnect. If you're the session
   running inside it, start the restart detached so it can finish after you're gone:
   `systemd-run --user --on-active=5 systemctl --user restart claude-rc`.
+  A Claude started from an SSH login isn't inside the unit (its parent is
+  `sshd-session`, not `tmux -L claude`), so a restart doesn't touch it.
+- Straight after a restart, the pane may show one
+  `This folder is already served by a terminal claude remote-control` /
+  `claude exited (69)`. The old process hasn't let go of `~/work` yet, and the
+  loop's retry 5 s later succeeds. That's expected. It's a problem only if it
+  repeats: then another `claude remote-control` is serving `~/work`
+  (`pgrep -af 'claude remote-control'`), so report it.
 - To look at the session by hand: `tmux -L claude attach -t claude`, and detach with
   `Ctrl+A d` (the prefix from `.tmux.conf`).
 
@@ -57,8 +65,8 @@ None by default (`AGENTS.md`, "Where things live"). Clone others on request into
 
 These exist on some Claude hosts and are deliberately not tracked yet, because
 each is specific to one machine and holds a secret. In a check, list what's there
-by name, check that credential files are mode `600`, and change nothing. Never
-print a header or token.
+by name, check that secret files are mode `600` (a CA certificate is public and
+needn't be), and change nothing. Never print a header or token.
 
 - MCP servers in `~/.claude.json` (`jq '.mcpServers | keys'`), e.g. Home Assistant.
 - Permissions in `~/.claude/settings.json`, e.g. the Home Assistant read-only

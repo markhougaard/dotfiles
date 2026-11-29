@@ -47,7 +47,10 @@ Pi), is described in that repo, not here.
 - Use `sudo chsh <user>`, not plain `chsh`. Cloud-init users often have a locked
   password and passwordless sudo, and plain `chsh` asks for the password.
 - Never print, copy or commit a credential. Where a check needs one, check that the
-  file exists and is mode `600`.
+  file exists and is mode `600`. That applies to secrets (a token, an
+  `auth-header`, a private key). Public files next to them, such as a CA
+  certificate (`*.pem`, `*.crt`), only need to exist and aren't reported for their
+  mode.
 
 ## Where things live
 
@@ -59,7 +62,7 @@ The same on every Ubuntu machine, VM or not:
 | `~/work` | Claude's working directory. Every other repo is cloned to `~/work/<repo>` |
 | `~/work/vault` | the Obsidian vault, kept in sync by ob (item 11) |
 | `~/.local/{bin,share}` | user tools (see Rules) |
-| `~/.config/<service>/` | a service's credentials (`auth-header`, a CA file, a token). Mode `600`, never tracked |
+| `~/.config/<service>/` | a service's credentials (`auth-header`, a token, plus any CA file). Secrets mode `600`, nothing tracked |
 
 - No repo besides this one is cloned by default. A role lists the repos it needs,
   and others are cloned when the user asks:

@@ -132,7 +132,7 @@ link.sh                 Symlinks home/ then <platform>/home/ into $HOME,
   something only real hardware needs goes in `ubuntu/metal.md`; a machine's job (and
   the repos and units it needs) goes in `ubuntu/roles/<role>.md`.
 - Ubuntu layout is fixed: `~/dotfiles`, other repos in `~/work/<repo>`, the vault in
-  `~/work/vault`, credentials in `~/.config/<service>/` (mode 600, never tracked).
+  `~/work/vault`, credentials in `~/.config/<service>/` (secrets mode 600, never tracked).
 - `link.sh` globs `.[!.]*` so it skips `.` and `..`, with the `(N)` qualifier so an
   empty directory doesn't error under `set -u`. Non-dot files in `home/` are ignored
   by design.

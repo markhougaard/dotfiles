@@ -40,8 +40,11 @@ Lets Proxmox show the VM's IP address, and shut it down or snapshot it cleanly.
 | `multipathd` (`.service`, `.socket`) | one virtual disk, no multipath storage |
 | `udisks2` | no removable disks, no desktop |
 
-- Check: `systemctl is-active <unit>` for each, and `snap list` prints no snaps.
-  Report what's running.
+- Check: `systemctl is-enabled <unit>` prints `masked` for each. Report any that
+  don't, and whether they're running (`is-active`).
+- Only while `snapd.socket` isn't masked: `snap list` prints no snaps. Once snapd
+  is masked, don't run `snap list`. It waits on a socket nothing serves, then
+  fails with `connection refused`.
 - Fix **(ask)**: `sudo systemctl disable --now <units> && sudo systemctl mask <units>`.
   Mask rather than purge: `ubuntu-server` depends on some of these packages, and a
   mask is easy to undo (`unmask`). If `snap list` shows any snaps, leave snapd alone
