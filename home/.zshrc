@@ -162,3 +162,7 @@ export PATH="$HOME/.local/bin:$PATH"
 
 # Platform-specific config.
 [[ -f "$HOME/.zshrc.local" ]] && source "$HOME/.zshrc.local"
+
+# Disable terminal mouse reporting at each prompt (cleans up after dropped SSH/tmux sessions)
+_reset_mouse_tracking() { printf '\e[?1000l\e[?1002l\e[?1003l\e[?1006l' }
+precmd_functions+=(_reset_mouse_tracking)
