@@ -62,7 +62,15 @@ typeset -i PROBLEMS=0
 # platform.
 SKIP_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/dotfiles/skip"
 typeset -a SKIP=()
-if [[ -r "$SKIP_FILE" ]]; then
+
+# A function so extended_glob can be local, as in link_manifest(): the trims
+# below need `#` as a glob operator. Without it `[[:space:]]#` only matches a
+# literal "#", so "~/.local/bin/ob   # why" kept its trailing spaces and
+# silently never matched.
+load_skip() {
+  setopt local_options extended_glob
+  local line
+  [[ -r "$SKIP_FILE" ]] || return 0
   # "|| [[ -n $line ]]" keeps a last line that has no trailing newline.
   while IFS= read -r line || [[ -n "$line" ]]; do
     line="${line%%\#*}"
@@ -71,7 +79,8 @@ if [[ -r "$SKIP_FILE" ]]; then
     line="${line/#\~/$HOME}"
     SKIP+=("${line//\$HOME/$HOME}")
   done < "$SKIP_FILE"
-fi
+}
+load_skip
 
 # Directories that must be private (mode 700). gpg refuses to trust a homedir
 # others can write to, and mkdir -p would create it with the default umask.
