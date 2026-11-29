@@ -233,14 +233,24 @@ ABI, so ob breaks on any other node major version. ob therefore always runs on
 apt's node and never on NVM's:
 
 - apt packages `nodejs` and `npm` (Ubuntu 26.04: node 22; ob needs >= 22).
-- ob is installed into its own prefix with apt's npm:
-  `/usr/bin/npm install -g --prefix ~/.local/share/obsidian-headless obsidian-headless@0.0.14`
+- ob is installed into its own prefix with apt's npm, **with only apt's node on
+  `PATH`**:
+  `env PATH=/usr/bin:/bin /usr/bin/npm install -g --prefix ~/.local/share/obsidian-headless obsidian-headless@0.0.14`
+  `/usr/bin/npm` starts with `#!/usr/bin/env node`, so without the `env PATH=` it
+  runs on whatever node is first on `PATH`, usually NVM's. The addon is then built
+  for that node, and ob fails under the unit with `ERR_DLOPEN_FAILED` /
+  `NODE_MODULE_VERSION`.
+- Check that the addon matches:
+  `/usr/bin/node -e 'new (require(process.env.HOME+"/.local/share/obsidian-headless/lib/node_modules/obsidian-headless/node_modules/better-sqlite3"))(":memory:")'`
+  exits 0. (`require` alone isn't enough: the native binding only loads when a
+  database is opened.)
 - `~/.local/bin/ob` links to `ubuntu/bin/ob` (via `ubuntu/links.conf`, item 6). That
   wrapper runs `/usr/bin/node .../cli.js`, so `nvm use` can't change which node ob
   gets.
-- If a release upgrade moves apt's node to a new major version, run
-  `/usr/bin/npm rebuild --prefix ~/.local/share/obsidian-headless -g`, then restart
-  the service.
+- If a release upgrade moves apt's node to a new major version, or the check above
+  fails, run
+  `env PATH=/usr/bin:/bin /usr/bin/npm rebuild -g --prefix ~/.local/share/obsidian-headless`,
+  then restart the service.
 - Never `sudo npm install -g` it into `/usr/local`. An old copy there is found on
   `PATH` after `~/.local/bin` and gets out of date. Report it; removing it with
   `sudo npm rm -g obsidian-headless` is **(ask)**.
