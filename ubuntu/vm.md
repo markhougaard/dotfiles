@@ -39,13 +39,21 @@ Lets Proxmox show the VM's IP address, and shut it down or snapshot it cleanly.
 | `ModemManager` | no modem |
 | `multipathd` (`.service`, `.socket`) | one virtual disk, no multipath storage |
 | `udisks2` | no removable disks, no desktop |
+| `snapd.session-agent.socket` (**user** unit, enabled for every user from `/etc/systemd/user`) | talks only to snapd |
 
-- Check: `systemctl is-enabled <unit>` prints `masked` for each. Report any that
-  don't, and whether they're running (`is-active`).
+- Check: `systemctl is-enabled <unit>` prints `masked` for each system unit, and
+  `systemctl --global is-enabled snapd.session-agent.socket` prints `masked`.
+  Report any that don't, and whether they're running (`is-active`, with `--user`
+  for the session agent).
 - Only while `snapd.socket` isn't masked: `snap list` prints no snaps. Once snapd
   is masked, don't run `snap list`. It waits on a socket nothing serves, then
   fails with `connection refused`.
 - Fix **(ask)**: `sudo systemctl disable --now <units> && sudo systemctl mask <units>`.
+  For the session agent: `systemctl --user stop snapd.session-agent.socket`, then
+  `sudo systemctl --global disable snapd.session-agent.socket && sudo systemctl
+  --global mask snapd.session-agent.socket`. `--global` covers every user, as the
+  system-wide snapd mask does. Other users who are logged in still have it
+  running until their next login.
   Mask rather than purge: `ubuntu-server` depends on some of these packages, and a
   mask is easy to undo (`unmask`). If `snap list` shows any snaps, leave snapd alone
   and report it.
