@@ -2,16 +2,32 @@
 
 This file replaces `ubuntu/install.sh`. It describes what a headless Ubuntu machine
 looks like once these dotfiles are set up, how to check each part, and how to fix
-what doesn't match. It covers the user's shell environment only. What a machine is
-*for* (the backup Pi, a server) is described in that machine's own repo.
+what doesn't match. It covers the user's environment, which is the same on every
+machine. These files add to it:
+
+| File | Applies when |
+|---|---|
+| `ubuntu/vm.md` | the machine is a VM (`systemd-detect-virt --vm` prints anything but `none`) |
+| `ubuntu/metal.md` | the machine is real hardware (`systemd-detect-virt --vm` prints `none`) |
+| `ubuntu/roles/<role>.md` | the machine has that job, e.g. `claude-host.md` (always-on Claude Code) |
+
+What a machine is *for*, when another repo owns that job (the server, the backup
+Pi), is described in that repo, not here.
 
 ## How to use this file
 
+- **First, work out which files apply.** Always this file, then exactly one of
+  `vm.md` or `metal.md`, then the roles. Which roles is the user's call: use the ones
+  the request names, and otherwise ask, listing `ubuntu/roles/`. In a check, a role
+  whose unit is already installed counts as applying (`claude-rc.service` in
+  `~/.config/systemd/user/` means `claude-host.md`). Work through them in that
+  order: this file, then `vm.md`/`metal.md`, then the roles.
 - **Check** ("does this box match?"): run every check, change nothing, and report.
 - **Apply** ("set this box up", "make it match"): run every check, fix the ones that
   fail in the order listed, then run the checks again. Ask before any step marked
   **(ask)**.
-- Either way, finish with a table: item, what was found, what was done.
+- Either way, finish with one table for all the files: file and item, what was
+  found, what was done.
 - If the machine has something this file doesn't mention, report it and leave it
   alone. It may belong to another repo. If the machine does something better than
   this file says, say so: the fix may be to update this file.
@@ -30,9 +46,32 @@ what doesn't match. It covers the user's shell environment only. What a machine 
   `diff`, and copy with `install -m 644`.
 - Use `sudo chsh <user>`, not plain `chsh`. Cloud-init users often have a locked
   password and passwordless sudo, and plain `chsh` asks for the password.
+- Never print, copy or commit a credential. Where a check needs one, check that the
+  file exists and is mode `600`.
+
+## Where things live
+
+The same on every Ubuntu machine, VM or not:
+
+| Path | What |
+|---|---|
+| `~/dotfiles` | this repo (`link.sh` and the server's notes expect it here) |
+| `~/work` | Claude's working directory. Every other repo is cloned to `~/work/<repo>` |
+| `~/work/vault` | the Obsidian vault, kept in sync by ob (item 11) |
+| `~/.local/{bin,share}` | user tools (see Rules) |
+| `~/.config/<service>/` | a service's credentials (`auth-header`, a CA file, a token). Mode `600`, never tracked |
+
+- No repo besides this one is cloned by default. A role lists the repos it needs,
+  and others are cloned when the user asks:
+  `gh repo clone markhougaard/<repo> ~/work/<repo>` (works for private repos too).
+- Check: `~/work` exists. Each git checkout in `~/work` is at `~/work/<name>`, where
+  `<name>` is the repo's name. Report one that isn't, and leave it.
+- A machine whose own repo puts things elsewhere (the server: `/opt/multisite`)
+  keeps them there.
 
 ## Bootstrap (by hand, before this file can be used)
 
+A new VM is first created as described in `ubuntu/vm.md` ("New VM in Proxmox").
 A fresh Ubuntu server already has `git` and `curl`.
 
 ```bash
@@ -79,9 +118,9 @@ htop jq unzip gh`, plus `nodejs npm` **only where item 11 applies**.
 
 ## 4. NVM
 
-- Must be: NVM **v0.40.1** in `~/.nvm`.
-- Check: `jq -r .version ~/.nvm/package.json` prints `0.40.1`.
-- Fix: `curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.1/install.sh | bash`.
+- Must be: NVM **v0.41.0** in `~/.nvm`.
+- Check: `jq -r .version ~/.nvm/package.json` prints `0.41.0`.
+- Fix: `curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.41.0/install.sh | bash`.
   Then remove any lines the installer added to `~/.zshrc` or `~/.bashrc`. The shared
   `home/.zshrc` already loads NVM lazily, and `~/.zshrc` is a link into this repo,
   so a line added there shows up in `git status`.
@@ -172,8 +211,9 @@ The `tk` command the repos' `.tickets/` use. It's a single bash script.
 
 ## 11. ob and continuous Obsidian Sync
 
-`~/marks-vault` is kept in sync with Obsidian Sync by `ob` (the npm package
-`obsidian-headless`), which runs all the time as a systemd user service.
+`~/work/vault` is kept in sync with Obsidian Sync by `ob` (the npm package
+`obsidian-headless`), which runs all the time as a systemd user service. It sits
+in `~/work` so that Claude, which starts there, can read the vault.
 
 **First: does another repo own this here?** On some machines ob and the sync are
 installed by that machine's own repo instead (the server: `/opt/multisite`
@@ -204,6 +244,14 @@ apt's node and never on NVM's:
 - Never `sudo npm install -g` it into `/usr/local`. An old copy there is found on
   `PATH` after `~/.local/bin` and gets out of date. Report it; removing it with
   `sudo npm rm -g obsidian-headless` is **(ask)**.
+- Any other ob setup found (a node tarball under `~/.local/opt`, an `ob` alias in
+  `~/.bashrc`, a unit that runs neither `~/.local/bin/ob` nor this repo's unit file):
+  report it. Replacing it is **(ask)**. Stop the old unit before starting the new
+  one, because two `ob sync` processes on one vault conflict. Then check
+  `Fully synced` before removing the old install.
+- A vault somewhere other than `~/work/vault` (older machines: `~/marks-vault`):
+  report it. Moving it is **(ask)**: stop the service, `mv` the folder, run
+  `ob sync-setup --path ~/work/vault` again, and start it.
 
 **The service:**
 
@@ -211,8 +259,8 @@ apt's node and never on NVM's:
 |---|---|---|
 | ob pinned at 0.0.14 | `ob --version` | the npm install above |
 | `command -v ob` is `~/.local/bin/ob` | same | item 6 |
-| signed in, vault configured | `ob sync-list-local` lists `~/marks-vault` | `ob login`, then `ob sync-setup --path ~/marks-vault` against the remote vault **marks** (both interactive: the user runs them) |
-| sync settings | `ob sync-status --path ~/marks-vault`: bidirectional, conflict strategy merge, device name = hostname, file types image/audio/pdf/video, config syncing off | `ob sync-config --path ~/marks-vault ...` |
+| signed in, vault configured | `ob sync-list-local` lists `~/work/vault` | `ob login`, then `ob sync-setup --path ~/work/vault` against the remote vault **marks** (both interactive: the user runs them) |
+| sync settings | `ob sync-status --path ~/work/vault`: bidirectional, conflict strategy merge, device name = hostname, file types image/audio/pdf/video, config syncing off | `ob sync-config --path ~/work/vault ...` |
 | unit installed | `diff ubuntu/systemd/obsidian-sync.service ~/.config/systemd/user/obsidian-sync.service` shows nothing | `install -m 644 ubuntu/systemd/obsidian-sync.service ~/.config/systemd/user/ && systemctl --user daemon-reload` |
 | enabled and running | `systemctl --user is-enabled obsidian-sync` = `enabled`, `is-active` = `active` | `systemctl --user enable --now obsidian-sync` |
 | runs without a login | `loginctl show-user "$USER" -p Linger` = `Linger=yes` | `sudo loginctl enable-linger "$USER"` |
@@ -220,6 +268,10 @@ apt's node and never on NVM's:
 
 The unit restarts ob 30 s after a crash. More than 5 starts in 10 minutes stops
 it: `systemctl --user reset-failed obsidian-sync` clears that once the cause is fixed.
+
+## Then: `vm.md` or `metal.md`, and the roles
+
+See "How to use this file" at the top.
 
 ## Optional: only for the machines that need it
 
@@ -248,5 +300,5 @@ On a new server set up as root, create a non-root user to work as:
 3. Give them their own clone of the dotfiles in `~<user>/dotfiles`. Don't share
    root's: a shared repo has to be readable by everyone, and pruning stale links
    assumes one owner.
-4. Apply items 2–11 as that user (`sudo -iu <user>`). They run `claude` and
-   `gh auth login` once themselves.
+4. Apply items 2–11 as that user (`sudo -iu <user>`), then `vm.md`/`metal.md` and
+   the roles. They run `claude` and `gh auth login` once themselves.

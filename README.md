@@ -11,18 +11,28 @@ git clone https://github.com/markhougaard/dotfiles.git ~/dotfiles
 ~/dotfiles/macos/install.sh
 ```
 
-**Ubuntu server:**
+**Ubuntu (VM or real machine):**
+
+A new Proxmox VM is created first as described in `ubuntu/vm.md` ("New VM in Proxmox").
 
 ```bash
 curl -fsSL https://claude.ai/install.sh | bash
 git clone https://github.com/markhougaard/dotfiles.git ~/dotfiles
-cd ~/dotfiles && ~/.local/bin/claude "apply ubuntu/AGENTS.md"
+cd ~/dotfiles && ~/.local/bin/claude "apply ubuntu/AGENTS.md with roles/claude-host.md"
 ```
 
-Ubuntu has no install script. `ubuntu/AGENTS.md` describes the state the machine
+Name the roles the machine should have, or leave them out and Claude will ask.
+
+Ubuntu has no install script. `ubuntu/AGENTS.md` describes the state every machine
 should be in, with a check and a fix for each part, and Claude brings the machine
-into line. To look for drift later, ask Claude to check the machine against
+into line. On top of it go `ubuntu/vm.md` or `ubuntu/metal.md`, picked with
+`systemd-detect-virt`, and a file in `ubuntu/roles/` for each job the machine has.
+To look for drift later, ask Claude to check the machine against
 `ubuntu/AGENTS.md`.
+
+Every Ubuntu machine has the same layout: this repo in `~/dotfiles`, every other
+repo in `~/work/<repo>`, and the Obsidian vault in `~/work/vault`. Nothing else is
+cloned unless a role or you ask for it.
 
 This is an ordinary git repo. Use plain `git` in `~/dotfiles` — there is no alias
 and nothing special about your home directory.
@@ -58,7 +68,11 @@ ubuntu/
   bin/ob                  Runs ob (Obsidian Sync) on apt's node, whatever NVM is set to
   systemd/                User units, copied to ~/.config/systemd/user/
   links.conf              ~/.local/bin/ob
-  AGENTS.md               The state an Ubuntu machine should be in, and how to check it
+  AGENTS.md               The state every Ubuntu machine should be in, and how to check it
+  vm.md                   Only on a VM: Proxmox settings, guest agent, unused services
+  metal.md                Only on real hardware (nothing yet)
+  roles/
+    claude-host.md        Always-on Claude Code through Remote Control (claude-rc unit)
 link.sh                 Symlinks home/ then <platform>/home/ into $HOME
 ```
 
@@ -138,7 +152,9 @@ safe to re-run.
 **Ubuntu** has no install script. `ubuntu/AGENTS.md` covers apt packages
 (including `gh`), zsh as the login shell, oh-my-zsh, its plugins and Pure, NVM,
 diff-so-fancy, `link.sh ubuntu`, GnuPG permissions, the systemd ssh-agent, Claude
-Code, `tk`, and `ob` with continuous Obsidian Sync of `~/marks-vault`. Optional
+Code, `tk`, and `ob` with continuous Obsidian Sync of `~/work/vault`. `vm.md`
+covers the Proxmox side and the guest agent, and `roles/claude-host.md` covers an
+always-on Claude Code with Remote Control. Optional
 sections cover restic and tailscale for the machines that need them, and setting up
 a dev user. Run Claude as the user being set up,
 never under `sudo`.

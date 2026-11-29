@@ -1,5 +1,5 @@
 [Unit]
-Description=Obsidian Sync (ob, continuous) for ~/marks-vault
+Description=Obsidian Sync (ob, continuous) for ~/work/vault
 Documentation=https://www.npmjs.com/package/obsidian-headless
 After=network-online.target
 Wants=network-online.target
@@ -8,8 +8,8 @@ StartLimitBurst=5
 
 [Service]
 Type=simple
-ExecStart=%h/.local/bin/ob sync --continuous --path %h/marks-vault
-WorkingDirectory=%h/marks-vault
+ExecStart=%h/.local/bin/ob sync --continuous --path %h/work/vault
+WorkingDirectory=%h/work/vault
 Restart=always
 RestartSec=30
 NoNewPrivileges=yes

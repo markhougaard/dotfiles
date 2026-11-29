@@ -44,11 +44,16 @@ ubuntu/
     .gitconfig.local    vim as editor
   bin/ob                ob wrapper: pins obsidian-headless to apt's node
   systemd/
-    obsidian-sync.service  continuous Obsidian Sync; copied, not linked
+    obsidian-sync.service  continuous Obsidian Sync of ~/work/vault; copied, not linked
     openssh-agent.service  per-user agent where OpenSSH has no ssh-agent.socket (24.04)
+    claude-rc.service      Claude Code Remote Control in tmux (roles/claude-host.md)
   links.conf            ~/.local/bin/ob
-  AGENTS.md             The state an Ubuntu machine should be in: check + fix per
+  AGENTS.md             The state every Ubuntu machine should be in: check + fix per
                         item. Replaces an install script; read it to set up or audit
+  vm.md                 Applied on top when systemd-detect-virt --vm != none
+  metal.md              Applied on top on real hardware (placeholder)
+  roles/                One file per job a machine can have; applied last
+    claude-host.md
 link.sh                 Symlinks home/ then <platform>/home/ into $HOME,
                         then applies any links.conf
 ```
@@ -123,7 +128,11 @@ link.sh                 Symlinks home/ then <platform>/home/ into $HOME,
 - `link.sh` and `macos/install.sh` are zsh. Check with `zsh -n` after editing.
 - Ubuntu setup is `ubuntu/AGENTS.md`, not a script. When you change what a machine
   needs (a new package, a tool a dotfile depends on), add it there along with its
-  check, and give the reason.
+  check, and give the reason. Something only a VM needs goes in `ubuntu/vm.md`;
+  something only real hardware needs goes in `ubuntu/metal.md`; a machine's job (and
+  the repos and units it needs) goes in `ubuntu/roles/<role>.md`.
+- Ubuntu layout is fixed: `~/dotfiles`, other repos in `~/work/<repo>`, the vault in
+  `~/work/vault`, credentials in `~/.config/<service>/` (mode 600, never tracked).
 - `link.sh` globs `.[!.]*` so it skips `.` and `..`, with the `(N)` qualifier so an
   empty directory doesn't error under `set -u`. Non-dot files in `home/` are ignored
   by design.
