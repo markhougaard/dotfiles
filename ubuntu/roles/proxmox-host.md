@@ -40,7 +40,7 @@ and how. `metal.md` applies as usual (nothing required).
 | 3. oh-my-zsh, plugins, Pure | Yes | The point of this role: the same prompt and colours as everywhere else |
 | 4. NVM | **Skip** | No node on the host |
 | 5. diff-so-fancy | Yes | `home/.gitconfig` uses it as the pager |
-| 6. dotfiles linked | Yes | |
+| 6. dotfiles linked | Yes, with `~/.local/bin/ob` in `~/.config/dotfiles/skip` | No ob here (item 11), so its wrapper isn't linked |
 | 7. GnuPG | Yes | No secret key, as everywhere |
 | 8. ssh-agent from systemd | Yes | Without it `home/.zshrc` starts an `ssh-agent` in every root shell (web console included) that never exits |
 | 9. Claude Code | **Skip** | Claude runs in a guest (an Ubuntu VM with the `claude-host` role), not as root on the hypervisor |
