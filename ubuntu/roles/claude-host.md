@@ -33,8 +33,11 @@ on its own socket (`tmux -L claude`), and restarts claude whenever it exits.
 | enabled and running | `systemctl --user is-enabled claude-rc` = `enabled`, `is-active` = `active` | `systemctl --user enable --now claude-rc` |
 | claude is up | `tmux -L claude capture-pane -pt claude \| tail` shows Remote Control waiting or connected, not a login or trust prompt | item 1 |
 
-- The session is named after the host (`--name %H`), so two hosts never look the
-  same in the Remote Control list.
+- The session is named after the host (`RC_NAME=%H`), so two hosts never look the
+  same in the Remote Control list. To give one machine another name, use a
+  machine-local drop-in. It isn't tracked, and the `diff` check above ignores it:
+  `~/.config/systemd/user/claude-rc.service.d/name.conf` containing
+  `[Service]` and `Environment=RC_NAME=<name>`. Report one that exists.
 - `SHELL=/usr/bin/zsh` in the unit gives Claude's Bash tool the login `PATH`.
   It needs item 2 of `AGENTS.md`. Before that, zsh starts without the dotfiles.
 - **Restarting the unit ends the Remote Control session, including the one applying

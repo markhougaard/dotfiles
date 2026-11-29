@@ -35,7 +35,7 @@ Lets Proxmox show the VM's IP address, and shut it down or snapshot it cleanly.
 
 | Service | Why it's not needed |
 |---|---|
-| `snapd` (`.service`, `.socket`) | nothing here comes from a snap |
+| `snapd` (`.service`, `.socket`, `.seeded.service`) | nothing here comes from a snap |
 | `ModemManager` | no modem |
 | `multipathd` (`.service`, `.socket`) | one virtual disk, no multipath storage |
 | `udisks2` | no removable disks, no desktop |

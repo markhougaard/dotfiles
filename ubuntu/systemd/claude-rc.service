@@ -2,7 +2,8 @@
 # It runs inside tmux so you can attach to the same session: tmux -L claude attach -t claude
 # The inner loop restarts claude when it exits. Restart= only covers tmux itself.
 # SHELL is zsh, so Claude's Bash tool gets the same PATH as a login (NVM's node,
-# ~/.local/bin). The session is named after the host (%H).
+# ~/.local/bin). The session is named after the host (%H) unless a machine-local
+# drop-in sets RC_NAME (see ubuntu/roles/claude-host.md).
 [Unit]
 Description=Claude Code Remote Control (tmux -L claude)
 After=network-online.target
@@ -14,7 +15,8 @@ WorkingDirectory=%h/work
 Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
 Environment=SHELL=/usr/bin/zsh
 Environment=TERM=xterm-256color
-ExecStart=/usr/bin/tmux -L claude new-session -d -s claude -x 200 -y 50 "while true; do claude remote-control --name %H --permission-mode auto; echo \"claude exited ($$?), restarting in 5s\"; sleep 5; done"
+Environment=RC_NAME=%H
+ExecStart=/usr/bin/tmux -L claude new-session -d -s claude -x 200 -y 50 "while true; do claude remote-control --name ${RC_NAME} --permission-mode auto; echo \"claude exited ($$?), restarting in 5s\"; sleep 5; done"
 ExecStop=/usr/bin/tmux -L claude kill-server
 Restart=on-failure
 RestartSec=10
