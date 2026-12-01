@@ -1,0 +1,66 @@
+# What may sit at the top of $HOME on the Mac. macos/verify.sh reports anything
+# else. The macOS version of ubuntu/AGENTS.md item 12 ("XDG inside $HOME").
+#
+# Format: <name> <reason>. One entry per line; the name is the first field, the
+# rest of the line says why it can't move. # comments and blank lines are skipped.
+#
+# Before adding an entry, look for the tool's XDG setting (usually an environment
+# variable). If it has one, set it in home/.zshrc.pre.local instead; that file is
+# shared, so it must be harmless on Ubuntu too. Add an entry here only when there
+# is no setting, or when the setting can't reach the program that writes the path
+# (see "GUI apps" below).
+#
+# GUI apps: env vars in ~/.zshrc.pre.local reach only interactive zsh. Apps started
+# from the Dock or by launchd (VS Code, Obsidian, OrbStack) never see them, so a
+# tool they run (npm in VS Code's tasks, say) can recreate its old path. That's
+# what the check is for: it reports the path again, and the fix is to find out who
+# wrote it, not to add it here.
+
+# The XDG directories themselves, and content
+.config                the XDG directories themselves
+.local                 the XDG directories themselves (only bin share state lib inside)
+.cache                 the XDG directories themselves
+dotfiles               this repo; link.sh and the docs expect ~/dotfiles
+dev                    the Mac's repos (Ubuntu's ~/work)
+
+# zsh, login and the shells' own files
+.zshenv                zsh reads startup files only from $ZDOTDIR, and setting that takes a ~/.zshenv
+.zshrc                 same as .zshenv
+.zprofile              same as .zshenv
+.zshrc.local           same as .zshenv
+.zshrc.pre.local       same as .zshenv
+.hushlogin             login only looks in $HOME
+.ssh                   OpenSSH reads only ~/.ssh
+.gnupg                 gpg's default home; GNUPGHOME moves the agent socket for every tool that talks to it
+.claude                Claude Code's config, credentials and sessions; no setting for the top-level dir
+.claude.json           Claude Code's state file
+
+# macOS itself
+Applications           macOS: the user's Applications folder
+Desktop                macOS standard folder
+Documents              macOS standard folder
+Downloads              macOS standard folder
+Library                macOS standard folder
+Movies                 macOS standard folder
+Music                  macOS standard folder
+Pictures               macOS standard folder
+Public                 macOS standard folder
+.CFUserTextEncoding    macOS: CoreFoundation's default text encoding
+.DS_Store              macOS: Finder's folder settings
+.Trash                 macOS: the user's Trash
+.cups                  macOS: CUPS printer defaults (lpoptions)
+
+# Apps with no XDG setting, or one their GUI never sees (checked 2026-12-01)
+.vscode                VS Code reads argv.json and extensions here; VSCODE_EXTENSIONS reaches only a code started from a shell
+.vscode-shared         VS Code's storage shared between Stable and Insiders; no setting
+.cursor                Cursor (a VS Code fork): same as .vscode
+.copilot               GitHub Copilot in VS Code reads instructions/ and skills/ here; the writing-style repo installs into it
+.gitlab                GitLab Workflow (VS Code extension) keeps duo/ here; no setting
+.orbstack              OrbStack's own dir (bin, ssh, run); no setting
+OrbStack               OrbStack's file-sharing mount of its machines
+.docker                DOCKER_CONFIG exists, but the OrbStack app writes contexts and cli-plugins here; moving it for shells only splits them
+.kube                  KUBECONFIG exists, but OrbStack writes its cluster's config to ~/.kube/config
+.obsidian-cli.sock     the Obsidian app's CLI socket; path fixed by the app
+.streamlit             streamlit reads credentials.toml only from ~/.streamlit
+.swiftpm               SwiftPM (Xcode tools) uses ~/.swiftpm for config, security and cache; no setting
+.viminfo               moving it takes a vimrc (viminfofile), and any vimrc turns off vim's defaults.vim; not worth it for one history file

@@ -34,6 +34,14 @@ export NODE_REPL_HISTORY="$XDG_STATE_HOME/node/repl_history"
 # The Ubuntu machines have no npmrc (checked 2026-12-01), so there it does nothing.
 export npm_config_userconfig="$XDG_CONFIG_HOME/npm/npmrc"
 
+# pi (coding agent): settings, auth, extensions and sessions, instead of ~/.pi/agent.
+export PI_CODING_AGENT_DIR="$XDG_CONFIG_HOME/pi/agent"
+# pipx venvs, instead of ~/.local/pipx (~/.local holds only bin share state lib).
+# The venvs have absolute paths baked in: after moving them, `pipx reinstall-all`.
+export PIPX_HOME="$XDG_DATA_HOME/pipx"
+# Homebrew needs nothing: with XDG_CONFIG_HOME set it keeps brew.env and
+# trust.json in $XDG_CONFIG_HOME/homebrew instead of ~/.homebrew.
+
 # Other tools that would otherwise drop a history file in $HOME
 export LESSHISTFILE="$XDG_STATE_HOME/less/history"
 export PYTHON_HISTORY="$XDG_STATE_HOME/python/history"

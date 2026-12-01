@@ -36,7 +36,9 @@ macos/
   links.conf            Link targets outside the top level of $HOME
   Brewfile              Homebrew packages, casks, Mac App Store apps
   defaults.sh           ~150 `defaults write` system preferences
-  verify.sh             Reads defaults.sh settings back and reports drift
+  verify.sh             Reads defaults.sh settings back and reports drift; runs check-home.sh
+  check-home.sh         Reports anything at the top of ~ not in home-allowed (XDG)
+  home-allowed          Allowed top-of-~ entries on the Mac, one reason each
   iterm2-marks.json     iTerm2 dynamic profile
   install.sh
 ubuntu/
@@ -129,7 +131,10 @@ link.sh                 Symlinks home/ then <platform>/home/ into $HOME,
 - **Verifiable state**: `macos/verify.sh` parses `defaults.sh` and reads each key
   back off the system, exiting non-zero on drift. Prefer extending it over
   hand-checking settings; anything it cannot compare it reports rather than
-  skipping silently.
+  skipping silently. It also runs `macos/check-home.sh`, the Mac's version of
+  Ubuntu's item 12: the top of `~` may hold only what `macos/home-allowed` lists.
+  For a new entry, look for the tool's XDG variable first (into
+  `home/.zshrc.pre.local`); add it to `home-allowed` only with a reason.
 
 ## Editing Conventions
 

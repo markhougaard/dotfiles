@@ -1,12 +1,14 @@
 #!/usr/bin/env zsh
 #
-# Check macos/defaults.sh against this machine.
+# Check macos/defaults.sh against this machine, then the home folder
+# (macos/check-home.sh: nothing at the top of $HOME but macos/home-allowed).
 #
 #   ./verify.sh            # report drift only
 #   ./verify.sh --all      # also list settings that match
 #   ./verify.sh --quiet    # print nothing, just set the exit status
 #
-# Exit status: 0 = no drift, 1 = at least one setting differs.
+# Exit status: 0 = no drift, 1 = a setting differs or the home folder has
+# something not allowed.
 #
 # Reads every `defaults write` and `PlistBuddy -c Set` in defaults.sh back off
 # the system and compares. Where a key is written more than once only the last
@@ -25,7 +27,7 @@ for arg in "$@"; do
   case "$arg" in
     --all)     VERBOSE=true ;;
     --quiet)   QUIET=true ;;
-    -h|--help) sed -n '2,15p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,17p' "$0"; exit 0 ;;
     *)         print -u2 "unknown argument: $arg"; exit 2 ;;
   esac
 done
@@ -212,4 +214,13 @@ if (( $#unchecked )); then
 fi
 
 say "$n_match match, $n_drift drift, $n_unset unset, $#manual manual, $#unchecked uncovered"
-(( n_drift == 0 ))
+say ""
+
+# ---------------------------------------------------------------- home folder
+
+typeset -a home_args=()
+$QUIET && home_args=(--quiet)
+zsh "$REPO/macos/check-home.sh" "${home_args[@]}"
+typeset -i home_status=$?
+
+(( n_drift == 0 && home_status == 0 ))

@@ -63,7 +63,9 @@ macos/
   links.conf              Targets that aren't at the top level of $HOME
   Brewfile
   defaults.sh             ~150 macOS system preferences
-  verify.sh               Checks defaults.sh against the running system
+  verify.sh               Checks defaults.sh against the running system, then check-home.sh
+  check-home.sh           Reports anything at the top of ~ not in home-allowed
+  home-allowed            What may sit at the top of ~ on the Mac, with the reason for each
   iterm2-marks.json       iTerm2 dynamic profile
   install.sh
 ubuntu/
@@ -230,6 +232,27 @@ Four categories come out:
   rather than set a single value
 - **not covered** — the `pmset` and `chflags` lines, listed explicitly so they
   are not silently assumed correct
+
+### The Mac's home folder (XDG)
+
+The Mac follows the same rule as Ubuntu (`ubuntu/AGENTS.md`, item 12): tool data
+goes in `~/.config`, `~/.local/share`, `~/.local/state` and `~/.cache`, and the
+top of `~` holds only what can't move. The shared `home/.zshrc.pre.local` sets the
+XDG variables on both platforms. `macos/home-allowed` lists what may stay at the
+top of `~`, each entry with its reason. `macos/check-home.sh` (run by `verify.sh`)
+reports everything else, and for a known old path says where it goes now.
+
+```zsh
+./macos/check-home.sh          # report
+./macos/check-home.sh --quiet  # exit status only
+```
+
+When it reports something new, find what wrote it. If the tool has an XDG
+setting, set it in `home/.zshrc.pre.local`. If it has none, add it to
+`macos/home-allowed` with the reason. Env vars there reach only interactive zsh:
+apps started from the Dock or by launchd (VS Code, Obsidian, OrbStack) don't see
+them, so a tool they run can recreate its old path. The check exists to catch
+that.
 
 ## GPG signing
 
