@@ -55,6 +55,10 @@ tmux/                   Linked into ~/.config/tmux/ on every platform
   palette.tsv             Command palette actions (prefix k): label<TAB>tmux command
   palette.sh              fzf over palette.tsv, prints the chosen command
 ghostty/config          Ghostty terminal config; Cmd-K opens the tmux palette
+claude/                 Linked into ~/.claude/ on every platform
+  CLAUDE.md               Global Claude Code instructions; imports ~/.claude/private.md
+  skills/tk, skills/next  The tk ticket skills
+  hooks/                  SessionStart / ExitPlanMode hooks that feed tk into sessions
 macos/
   home/                   Linked on top of home/ on macOS
     .zshenv               SHELL_SESSIONS_DISABLE=1 (no ~/.zsh_sessions)
@@ -257,6 +261,27 @@ setting, set it in `home/.zshrc.pre.local`. If it has none, add it to
 apps started from the Dock or by launchd (VS Code, Obsidian, OrbStack) don't see
 them, so a tool they run can recreate its old path. The check exists to catch
 that.
+
+## Claude Code config
+
+`claude/` holds the Claude Code setup every machine shares: global instructions,
+the `tk` and `next` skills, and two hooks. `link.sh` links them into `~/.claude/`
+through the shared `links.conf`.
+
+Two things stay per machine and are never tracked:
+
+- **`~/.claude/private.md`**, imported by `claude/CLAUDE.md`: where I live, host
+  names and addresses. This repo is public. A machine without the file just
+  gets the instructions without that context.
+- **`~/.claude/settings.json`**: permissions and auto-mode differ per machine.
+  Register the hooks there by hand (they need `tk` and `jq`):
+
+```json
+"hooks": {
+  "SessionStart": [{ "hooks": [{ "type": "command", "command": "~/.claude/hooks/tk-session-context.sh" }] }],
+  "PostToolUse": [{ "matcher": "ExitPlanMode", "hooks": [{ "type": "command", "command": "~/.claude/hooks/tk-plan-to-tickets.sh" }] }]
+}
+```
 
 ## GPG signing
 

@@ -26,6 +26,7 @@ tmux/                   Linked into ~/.config/tmux/ by the shared links.conf
   palette.sh            fzf over palette.tsv; prints the chosen command
 ghostty/
   config                Terminal config (macOS and Linux); Cmd-K sends prefix k
+claude/                 Claude Code: CLAUDE.md, skills/tk, skills/next, hooks/ (README, "Claude Code config")
 links.conf              Shared links outside the top level of $HOME
 macos/
   gnupg/
