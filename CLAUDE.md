@@ -15,7 +15,7 @@ home/                   Shared config, linked on every platform
   .zshrc                oh-my-zsh, plugins, NVM, prompt, shared functions
   .zshrc.pre.local      XDG paths: oh-my-zsh, Pure, NVM, npm, history, caches (item 12)
   .gitconfig            identity, aliases, colors, diff-so-fancy
-  .gitignore_global     referenced by core.excludesfile
+  .gitignore_global     linked to ~/.config/git/ignore (core.excludesfile)
   .tmux.conf            Ctrl+A prefix, mouse on, 50k scrollback
   .hushlogin
 gnupg/
@@ -29,7 +29,7 @@ macos/
     .zshenv             SHELL_SESSIONS_DISABLE=1 (Apple's /etc/zshrc, before ~/.zshrc)
     .zprofile           Homebrew shellenv
     .zshrc.local        VS Code EDITOR, CLICOLOR/LSCOLORS, notif()
-    .gitconfig.local    VS Code as editor/difftool/mergetool
+    .gitconfig.local    VS Code as editor/difftool/mergetool; linked to ~/.config/git/config.local
   vscode/
     settings.json       Linked via links.conf, not home/
     keybindings.json
@@ -65,14 +65,13 @@ link.sh                 Symlinks home/ then <platform>/home/ into $HOME,
 
 - **Plain repo + symlinks**: `link.sh [macos|ubuntu]` links `home/` first, then the
   platform directory on top. Existing files are moved to a backup folder
-  (Ubuntu: `~/.local/state/dotfiles/backup/<timestamp>/`, macOS:
-  `~/.dotfiles-backup/<timestamp>/`), keeping their path under `$HOME` so two files
+  (`~/.local/state/dotfiles/backup/<timestamp>/`, both platforms), keeping their
+  path under `$HOME` so two files
   with the same basename can't collide. Idempotent; supports `--dry-run`.
 - **Relocated home/ files**: a `home/` file that the platform's `links.conf` also
-  lists is linked only there, and its old top-level link is removed. Ubuntu uses
-  this to put `.gitconfig`, `.gitignore_global`, `.tmux.conf` and `.gitconfig.local`
-  in `~/.config/{git,tmux}/`. The Mac lists none, so it keeps them at the top of
-  `$HOME`. A real file at the old top-level path is reported as `SHADOW` and left
+  lists is linked only there, and its old top-level link is removed. Both platforms
+  use this to put `.gitconfig`, `.gitignore_global`, `.tmux.conf` and
+  `.gitconfig.local` in `~/.config/{git,tmux}/`. A real file at the old top-level path is reported as `SHADOW` and left
   alone.
 - **Two link mechanisms**: the `home/` convention covers dotfiles at the top level of
   `$HOME`. Anything deeper (VS Code's `Library/Application Support/...`) goes in a

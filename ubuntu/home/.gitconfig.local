@@ -2,8 +2,6 @@
 # Linked to ~/.config/git/config.local (ubuntu/links.conf), not ~/.gitconfig.local.
 [core]
 	editor = vim
-	# The shared config names ~/.gitignore_global; on Ubuntu it is linked here (XDG).
-	excludesfile = ~/.config/git/ignore
 # The signing key lives only on the Mac, so the server commits unsigned.
 [commit]
 	gpgsign = false

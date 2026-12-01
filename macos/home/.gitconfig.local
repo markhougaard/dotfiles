@@ -1,4 +1,5 @@
-# macOS-specific git config, included from the end of the shared ~/.gitconfig.
+# macOS-specific git config, included from the end of the shared git config.
+# Linked to ~/.config/git/config.local (macos/links.conf), not ~/.gitconfig.local.
 [core]
 	editor = code --wait
 [merge]

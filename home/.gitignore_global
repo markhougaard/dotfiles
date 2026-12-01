@@ -1,4 +1,4 @@
-# Global gitignore, referenced by core.excludesfile in ~/.gitconfig.
+# Global gitignore, linked to ~/.config/git/ignore; core.excludesfile in home/.gitconfig.
 .DS_Store
 .AppleDouble
 .LSOverride

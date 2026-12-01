@@ -8,7 +8,7 @@
 #   ./link.sh --dry-run  # show what would happen, change nothing
 #
 # Links home/ first, then <platform>/home/ on top. Anything already at the
-# destination is moved into ~/.dotfiles-backup/<timestamp>/ before linking.
+# destination is moved into ~/.local/state/dotfiles/backup/<timestamp>/ first.
 # Safe to re-run: already-correct links are left alone.
 #
 # Files that do not live at the top level of $HOME (VS Code's settings, say)
@@ -43,13 +43,9 @@ if [[ ! -d "$REPO/$PLATFORM/home" ]]; then
   exit 1
 fi
 
-# Ubuntu keeps state where the XDG Base Directory spec puts it (ubuntu/AGENTS.md,
-# item 12). The Mac keeps its old location until it is migrated too.
-if [[ "$PLATFORM" == ubuntu ]]; then
-  BACKUP="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/backup/$(date +%Y%m%d-%H%M%S)"
-else
-  BACKUP="$HOME/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
-fi
+# State goes where the XDG Base Directory spec puts it (ubuntu/AGENTS.md, item 12),
+# on both platforms.
+BACKUP="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/backup/$(date +%Y%m%d-%H%M%S)"
 
 # Missing sources / malformed manifest lines. Reported as they are found, then
 # turned into a non-zero exit at the end.
@@ -139,7 +135,7 @@ link_one() {
 }
 
 # Sources that the platform's links.conf links somewhere else. A home/ file
-# listed there (Ubuntu: .gitconfig -> ~/.config/git/config) is linked only to that
+# listed there (.gitconfig -> ~/.config/git/config) is linked only to that
 # destination, not also to the top level of $HOME. Filled in before link_dir runs.
 typeset -a RELOCATED=()
 collect_relocated() {

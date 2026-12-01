@@ -47,7 +47,7 @@ and nothing special about your home directory.
 home/                   Shared config, linked on every platform
   .zshrc                  sources ~/.zshrc.pre.local and ~/.zshrc.local
   .zshrc.pre.local        XDG paths for oh-my-zsh, Pure, NVM, npm, history and caches
-  .gitconfig              includes ~/.gitconfig.local
+  .gitconfig              includes ~/.config/git/config.local
   .gitignore_global
   .tmux.conf
   .hushlogin
@@ -56,7 +56,7 @@ macos/
     .zshenv               SHELL_SESSIONS_DISABLE=1 (no ~/.zsh_sessions)
     .zprofile             Homebrew shellenv
     .zshrc.local          VS Code as EDITOR, BSD ls colors, notif()
-    .gitconfig.local      VS Code as editor/difftool/mergetool
+    .gitconfig.local      VS Code as editor/difftool/mergetool (linked to ~/.config/git/config.local)
   vscode/
     settings.json         Editor settings, linked via links.conf
     keybindings.json      Custom key bindings
@@ -88,12 +88,10 @@ link.sh                 Symlinks home/ then <platform>/home/ into $HOME
 `link.sh` symlinks every dotfile in `home/` into `$HOME`, then does the same for
 `<platform>/home/`, so platform files land alongside the shared ones. Anything
 already at a destination is moved to a backup folder first:
-`~/.local/state/dotfiles/backup/<timestamp>/` on Ubuntu, and
-`~/.dotfiles-backup/<timestamp>/` on macOS.
+`~/.local/state/dotfiles/backup/<timestamp>/`, on both platforms.
 
 A `home/` file that the platform's `links.conf` also lists is linked only to that
-destination. Ubuntu keeps git's and tmux's config in `~/.config` this way, while
-the Mac still gets `~/.gitconfig` and `~/.tmux.conf`.
+destination. Both platforms keep git's and tmux's config in `~/.config` this way.
 
 ```zsh
 ./link.sh              # detect platform from uname
