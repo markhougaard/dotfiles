@@ -1,0 +1,37 @@
+# tmux command palette: prefix k (Cmd-K in Ghostty) opens this list in fzf.
+# One action per line: <label><TAB><tmux command>. The command is tmux syntax,
+# exactly as typed at prefix : and run against the pane the palette was opened
+# from, so #{pane_current_path} is that pane's. Chain commands with ' ; '.
+# Lines starting with # and blank lines are ignored.
+
+# Panes
+Split right	split-window -h -c "#{pane_current_path}"
+Split down	split-window -v -c "#{pane_current_path}"
+Zoom pane (toggle)	resize-pane -Z
+Swap pane with next	swap-pane -D
+Break pane into new window	break-pane
+Even layout: side by side	select-layout even-horizontal
+Even layout: stacked	select-layout even-vertical
+Tiled layout	select-layout tiled
+Synchronize panes (toggle)	set-window-option synchronize-panes
+Kill pane	kill-pane
+
+# Windows
+New window	new-window -c "#{pane_current_path}"
+Rename window	command-prompt -I "#W" "rename-window -- '%%'"
+Choose window	choose-tree -Zw
+Kill window	kill-window
+
+# Sessions
+New session	command-prompt -p "New session:" "new-session -A -s '%%'"
+Rename session	command-prompt -I "#S" "rename-session -- '%%'"
+Choose session	choose-tree -Zs
+Detach	detach-client
+
+# Tools
+Scratch shell (popup)	display-popup -E -d "#{pane_current_path}" -w 80% -h 80%
+Copy mode (search scrollback)	copy-mode
+Clear scrollback	clear-history
+List key bindings	list-keys -N
+Reload config	source-file ~/.config/tmux/tmux.conf ; display-message "Config reloaded"
+Edit palette	new-window -n palette '${EDITOR:-vi} ~/.config/tmux/palette.tsv'

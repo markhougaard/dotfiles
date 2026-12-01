@@ -1,0 +1,22 @@
+# Ghostty config. Linked to ~/.config/ghostty/config by links.conf.
+# Reference: `ghostty +show-config --default --docs`. Check: `ghostty +validate-config`.
+#
+# tmux owns panes, windows, sessions and the command palette. Ghostty only draws
+# text, so its own splits and palette are left alone.
+
+# Same as the iTerm2 profile (macos/iterm2-marks.json).
+font-family = Input Mono
+font-size = 16
+
+# Left Option is Alt (tmux's M-arrow pane keys); right Option still types
+# @ { } [ ] | \ on the Danish layout. Same split as the iTerm2 profile.
+macos-option-as-alt = left
+
+# Cmd-K opens the tmux palette: send the prefix (C-a, 0x01) then k.
+# On Linux, cmd is the Super key. Replaces Ghostty's default Cmd-K (clear screen).
+keybind = cmd+k=text:\x01k
+
+# On ssh, fall back to TERM=xterm-256color instead of xterm-ghostty, which
+# remote hosts don't have. ssh-terminfo is left off on purpose: it would write
+# ~/.terminfo on the remote, which breaks the XDG rule (ubuntu/AGENTS.md item 12).
+shell-integration-features = ssh-env

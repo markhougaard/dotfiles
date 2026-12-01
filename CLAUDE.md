@@ -16,11 +16,16 @@ home/                   Shared config, linked on every platform
   .zshrc.pre.local      XDG paths: oh-my-zsh, Pure, NVM, npm, history, caches (item 12)
   .gitconfig            identity, aliases, colors, diff-so-fancy
   .gitignore_global     linked to ~/.config/git/ignore (core.excludesfile)
-  .tmux.conf            Ctrl+A prefix, mouse on, 50k scrollback
+  .tmux.conf            Ctrl+A prefix, mouse on, 50k scrollback, prefix k palette
   .hushlogin
 gnupg/
   gpg.conf              Preferences only - linked via the shared links.conf
   mark-hougaard.asc     PUBLIC key. Secret keys are never tracked.
+tmux/                   Linked into ~/.config/tmux/ by the shared links.conf
+  palette.tsv           Command palette actions: label<TAB>tmux command
+  palette.sh            fzf over palette.tsv; prints the chosen command
+ghostty/
+  config                Terminal config (macOS and Linux); Cmd-K sends prefix k
 links.conf              Shared links outside the top level of $HOME
 macos/
   gnupg/
@@ -104,6 +109,13 @@ link.sh                 Symlinks home/ then <platform>/home/ into $HOME,
   `~/.config/git/config.local`, which each platform links to its own file. A
   missing include is ignored. Put anything cross-platform in `home/`
   and only the divergence in the platform fragment.
+- **tmux command palette**: prefix k (Cmd-K in Ghostty) opens `palette.sh` in a
+  `display-popup`. The script is a filter: it prints the chosen command, and the
+  binding `source-file`s it after the popup closes. Running it inside the popup
+  breaks any action that opens a popup or prompt of its own (a popup command run
+  inside a popup modifies that popup). tmux does not expand `#{}` in a popup's
+  shell command, so the popup finds the socket path through `$TMUX`. Actions are
+  plain tmux syntax, as typed at `prefix :`; add one by adding a line.
 - **Oh-My-Zsh** with plugins: git, zsh-autosuggestions, zsh-syntax-highlighting, zsh-z.
 - **XDG on every platform, one file**: the XDG paths live in the shared
   `home/.zshrc.pre.local`, so the Mac and Ubuntu can't drift apart. Everything in it

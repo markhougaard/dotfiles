@@ -51,6 +51,10 @@ home/                   Shared config, linked on every platform
   .gitignore_global
   .tmux.conf
   .hushlogin
+tmux/                   Linked into ~/.config/tmux/ on every platform
+  palette.tsv             Command palette actions (prefix k): label<TAB>tmux command
+  palette.sh              fzf over palette.tsv, prints the chosen command
+ghostty/config          Ghostty terminal config; Cmd-K opens the tmux palette
 macos/
   home/                   Linked on top of home/ on macOS
     .zshenv               SHELL_SESSIONS_DISABLE=1 (no ~/.zsh_sessions)
@@ -66,7 +70,7 @@ macos/
   verify.sh               Checks defaults.sh against the running system, then check-home.sh
   check-home.sh           Reports anything at the top of ~ not in home-allowed
   home-allowed            What may sit at the top of ~ on the Mac, with the reason for each
-  iterm2-marks.json       iTerm2 dynamic profile
+  iterm2-marks.json       iTerm2 dynamic profile (Ghostty is the terminal since 2026-12-01)
   install.sh
 ubuntu/
   home/                   Linked on top of home/ on Ubuntu

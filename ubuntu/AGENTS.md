@@ -94,7 +94,7 @@ cd ~/dotfiles && ~/.local/bin/claude "apply ubuntu/AGENTS.md"
 ## 1. apt packages
 
 Must be installed: `zsh git curl wget vim build-essential gpg git-lfs tmux ripgrep
-htop jq unzip gh`, plus `nodejs npm` **only where item 11 applies**.
+htop jq unzip gh fzf`, plus `nodejs npm` **only where item 11 applies**.
 
 - Check: `dpkg-query -W -f='${Status}\n' <pkg>` prints `install ok installed` for each.
 - Fix: `sudo apt update && sudo apt install -y <the missing ones>`
@@ -102,6 +102,7 @@ htop jq unzip gh`, plus `nodejs npm` **only where item 11 applies**.
   Where another repo owns ob (item 11's first check), they aren't needed: don't
   install them, and report a system node that's there anyway (it may belong to that
   repo; the server has none on purpose).
+- `fzf` drives the tmux command palette (prefix k, `tmux/palette.sh`).
 - `gh` is required: `ubuntu/home/.gitconfig.local` gets GitHub credentials from
   `/usr/bin/gh`. After installing it, the user runs `gh auth login` once (it's
   interactive). Check with `gh auth status`.
