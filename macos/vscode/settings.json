@@ -55,7 +55,7 @@
     },
   },
   "vsicons.dontShowNewVersionMessage": true,
-  "workbench.colorTheme": "Dracula",
+  "workbench.colorTheme": "GitHub Dark",
   "workbench.editorAssociations": {
     "*.csv": "gc-excelviewer-csv-editor",
   },
