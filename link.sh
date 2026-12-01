@@ -259,6 +259,13 @@ print "shared (home/):"
 link_dir "$REPO/home"
 link_manifest "$REPO/links.conf"
 
+# Claude Code config: the private repo markhougaard/claude-config, cloned to
+# claude/ (gitignored). link_manifest returns quietly when it is not there.
+if [[ -r "$REPO/claude/links.conf" ]]; then
+  print "claude (claude/, private repo):"
+  link_manifest "$REPO/claude/links.conf"
+fi
+
 print "$PLATFORM ($PLATFORM/home/):"
 link_dir "$REPO/$PLATFORM/home"
 link_manifest "$REPO/$PLATFORM/links.conf"

@@ -15,3 +15,7 @@
 id_rsa
 id_ed25519
 *.pem
+
+# Private companion repo markhougaard/claude-config, cloned here by hand.
+# link.sh links it through claude/links.conf when present.
+/claude/

@@ -63,6 +63,20 @@ on its own socket (`tmux -L claude`), and restarts claude whenever it exits.
 None by default (`AGENTS.md`, "Where things live"). Clone others on request into
 `~/work/<repo>`.
 
+## 5. Shared Claude config
+
+- Must be: the private repo `markhougaard/claude-config` is cloned to
+  `~/dotfiles/claude` and linked, so `~/.claude/CLAUDE.md`, the `tk` and `next`
+  skills and the `tk` hooks match every other machine. The hooks are registered
+  in `~/.claude/settings.json`.
+- Check: `readlink ~/.claude/CLAUDE.md` = `$HOME/dotfiles/claude/CLAUDE.md`, and
+  `jq '.hooks | keys' ~/.claude/settings.json` lists `SessionStart` and
+  `PostToolUse`.
+- Fix: `gh repo clone markhougaard/claude-config ~/dotfiles/claude &&
+  ~/dotfiles/link.sh`, then merge `~/dotfiles/claude/settings-hooks.example.json`
+  into `~/.claude/settings.json` without dropping its existing keys. Needs `gh`
+  signed in with access to the private repo.
+
 ## Set up by hand: report only
 
 These exist on some Claude hosts and are deliberately not tracked yet, because
