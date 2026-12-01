@@ -1,10 +1,17 @@
-# Ubuntu: keep tool data out of the top of $HOME, where the XDG Base Directory
-# spec puts it (ubuntu/AGENTS.md, item 12). Sourced from the top of the shared
-# ~/.zshrc, before oh-my-zsh. The Mac has no .zshrc.pre.local, so it keeps the
-# defaults the shared .zshrc falls back to (~/.oh-my-zsh, ~/.nvm, ~/.zsh/pure, ~/.z).
+# Keep tool data out of the top of $HOME, where the XDG Base Directory spec puts
+# it (ubuntu/AGENTS.md, item 12). Shared: linked on every platform, and sourced
+# from the top of ~/.zshrc, before oh-my-zsh. A machine without this link gets the
+# defaults ~/.zshrc falls back to (~/.oh-my-zsh, ~/.nvm, ~/.zsh/pure, ~/.z).
 #
-# Only interactive zsh reads this. Non-interactive shells (cron, `zsh -c`) get the
-# tools' defaults. Claude's Bash tool snapshots an interactive shell, so it gets these.
+# Shared on purpose, so the platforms can't drift apart. Everything here must be
+# harmless on both: a variable for a tool a machine doesn't have does nothing.
+# Platform extras go in another file (~/.zshenv, ~/.zshrc.local), never in a
+# <platform>/home/.zshrc.pre.local: link.sh links that on top of this one, which
+# would replace it.
+#
+# Only interactive zsh reads this. Non-interactive shells (cron, `zsh -c`) and,
+# on the Mac, apps started from the Dock get the tools' defaults. Claude's Bash
+# tool snapshots an interactive shell, so it gets these.
 
 export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 export XDG_DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
@@ -23,6 +30,9 @@ PURE_DIR="$XDG_DATA_HOME/zsh/pure"
 export NVM_DIR="$XDG_DATA_HOME/nvm"
 export npm_config_cache="$XDG_CACHE_HOME/npm"
 export NODE_REPL_HISTORY="$XDG_STATE_HOME/node/repl_history"
+# Instead of ~/.npmrc. On the Mac it holds an auth token: mode 600, never tracked.
+# The Ubuntu machines have no npmrc (checked 2026-12-01), so there it does nothing.
+export npm_config_userconfig="$XDG_CONFIG_HOME/npm/npmrc"
 
 # Other tools that would otherwise drop a history file in $HOME
 export LESSHISTFILE="$XDG_STATE_HOME/less/history"

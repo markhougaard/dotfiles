@@ -115,8 +115,8 @@ htop jq unzip gh`, plus `nodejs npm` **only where item 11 applies**.
 ## 3. oh-my-zsh, plugins and prompt
 
 All of it lives under `~/.local/share` (XDG, item 12).
-`ubuntu/home/.zshrc.pre.local` points zsh at these paths. The shared `.zshrc` falls
-back to `~/.oh-my-zsh` and `~/.zsh/pure`, which is what the Mac still uses.
+`home/.zshrc.pre.local` points zsh at these paths. The shared `.zshrc` falls
+back to `~/.oh-my-zsh` and `~/.zsh/pure` on a machine that hasn't linked it.
 
 | Must exist | Source |
 |---|---|
@@ -138,7 +138,7 @@ back to `~/.oh-my-zsh` and `~/.zsh/pure`, which is what the Mac still uses.
 ## 4. NVM
 
 - Must be: NVM **v0.41.0** in `~/.local/share/nvm` (XDG, item 12). `NVM_DIR` comes
-  from `ubuntu/home/.zshrc.pre.local`.
+  from `home/.zshrc.pre.local`.
 - Check: `jq -r .version ~/.local/share/nvm/package.json` prints `0.41.0`, and
   neither `~/.zshrc` nor `~/.bashrc` has an NVM line the installer added.
 - Fix:
@@ -193,8 +193,14 @@ back to `~/.oh-my-zsh` and `~/.zsh/pure`, which is what the Mac still uses.
   of `$HOME`. `link.sh` removes their old top-level links (`moved`). A real file
   in one of those places is reported as `SHADOW`, because git and tmux would read it
   instead. Report it and leave it.
-- Two zsh files are Ubuntu-only: `.zshenv` stops Ubuntu's `/etc/zsh/zshrc` running a
-  second `compinit`, and `.zshrc.pre.local` sets the XDG paths (item 12).
+- `.zshenv` is Ubuntu-only: it stops Ubuntu's `/etc/zsh/zshrc` running a second
+  `compinit`. `.zshrc.pre.local`, which sets the XDG paths (item 12), is shared
+  with the Mac (`home/`), so a re-link moves `~/.zshrc.pre.local` from
+  `ubuntu/home/` to `home/`. A machine linked before 2026-12-01 has a dangling
+  `~/.zshrc.pre.local` until `link.sh` runs again (it backs up the old link and
+  links the new one), and zsh then falls back to `~/.oh-my-zsh`, which isn't there: no Pure
+  prompt, no node. Check: `readlink ~/.zshrc.pre.local` ends in
+  `dotfiles/home/.zshrc.pre.local`.
 - Do this after items 3–5, so the installers there can't overwrite a linked file.
 
 ## 7. GnuPG
@@ -369,9 +375,9 @@ it, and what installed it if that can be found. Reinstalling it into `/usr/local
 
 **Home (XDG).**
 
-| Kind | Where | `ubuntu/home/.zshrc.pre.local` points these here |
+| Kind | Where | `home/.zshrc.pre.local` points these here |
 |---|---|---|
-| config | `~/.config` | git, tmux (through `ubuntu/links.conf`) |
+| config | `~/.config` | git, tmux (through `ubuntu/links.conf`), npm's userconfig |
 | data, programs | `~/.local/share`, `~/.local/bin` | oh-my-zsh, Pure, NVM, diff-so-fancy, ob |
 | state | `~/.local/state` | zsh history and `z`, less, node and python history, wget's HSTS file, `link.sh` backups |
 | cache | `~/.cache` | the completion dump, oh-my-zsh's cache, npm's cache |
@@ -414,7 +420,7 @@ it, and what installed it if that can be found. Reinstalling it into `/usr/local
   has appeared at the top of `$HOME`.
 - A new entry at the top of `$HOME` usually means a tool wrote its default path.
   Look for its XDG setting, which is usually an environment variable, and add it to
-  `ubuntu/home/.zshrc.pre.local`. If it has none, add it to the table above, with
+  `home/.zshrc.pre.local`. If it has none, add it to the table above, with
   the reason.
 - `.zshrc.pre.local` is only read by interactive zsh. A cron job or a `zsh -c` gets
   the tools' defaults and could recreate an old path. If that happens, report it.

@@ -13,6 +13,7 @@ There is no `dot` alias and no bare repo — plain `git` works in `~/dotfiles`.
 ```
 home/                   Shared config, linked on every platform
   .zshrc                oh-my-zsh, plugins, NVM, prompt, shared functions
+  .zshrc.pre.local      XDG paths: oh-my-zsh, Pure, NVM, npm, history, caches (item 12)
   .gitconfig            identity, aliases, colors, diff-so-fancy
   .gitignore_global     referenced by core.excludesfile
   .tmux.conf            Ctrl+A prefix, mouse on, 50k scrollback
@@ -25,6 +26,7 @@ macos/
   gnupg/
     gpg-agent.conf      Cache TTLs + pinentry-mac (platform-local path)
   home/
+    .zshenv             SHELL_SESSIONS_DISABLE=1 (Apple's /etc/zshrc, before ~/.zshrc)
     .zprofile           Homebrew shellenv
     .zshrc.local        VS Code EDITOR, CLICOLOR/LSCOLORS, notif()
     .gitconfig.local    VS Code as editor/difftool/mergetool
@@ -40,7 +42,6 @@ macos/
 ubuntu/
   home/
     .zshenv             skip_global_compinit (Ubuntu's /etc/zsh/zshrc runs its own)
-    .zshrc.pre.local    XDG paths: oh-my-zsh, Pure, NVM, history, caches (item 12)
     .zprofile           pyenv shims (guarded)
     .zshrc.local        vim EDITOR
     .gitconfig.local    vim as editor; linked to ~/.config/git/config.local
@@ -97,17 +98,23 @@ link.sh                 Symlinks home/ then <platform>/home/ into $HOME,
   or not — those aren't ours to remove.
 - **Shared base, platform fragments**: two files with the same name can't both be
   linked, so the shared files load platform ones by name — `home/.zshrc` sources
-  `~/.zshrc.pre.local` (top, before oh-my-zsh: Ubuntu sets its XDG paths there) and
+  `~/.zshrc.pre.local` (top, before oh-my-zsh: the shared XDG paths) and
   `~/.zshrc.local` (bottom); `home/.gitconfig` ends with an `[include]` of
   `~/.gitconfig.local` (macOS) and `~/.config/git/config.local` (Ubuntu). A
   missing include is ignored. Put anything cross-platform in `home/`
   and only the divergence in the platform fragment.
 - **Oh-My-Zsh** with plugins: git, zsh-autosuggestions, zsh-syntax-highlighting, zsh-z.
-- **XDG on Ubuntu, not yet on macOS**: the shared `.zshrc` uses `${ZSH:-~/.oh-my-zsh}`,
-  `${NVM_DIR:-~/.nvm}` and `${PURE_DIR:-~/.zsh/pure}`. Ubuntu's `.zshrc.pre.local`
-  sets the first, `~/.local/share/...`, and the Mac gets the defaults. Keep that
-  pattern for anything shared: an XDG path set in the Ubuntu fragment, today's
-  path as the fallback. The Mac moves to XDG later.
+- **XDG on every platform, one file**: the XDG paths live in the shared
+  `home/.zshrc.pre.local`, so the Mac and Ubuntu can't drift apart. Everything in it
+  must be harmless on both. Never add a `<platform>/home/.zshrc.pre.local`: link.sh
+  links the platform directory second, so it would replace the shared file. Platform
+  extras go in `.zshenv` or `.zshrc.local`. The shared `.zshrc` still uses
+  `${ZSH:-~/.oh-my-zsh}`, `${NVM_DIR:-~/.nvm}` and `${PURE_DIR:-~/.zsh/pure}`, so a
+  machine that hasn't linked `.zshrc.pre.local` keeps working on the old paths.
+  Keep that pattern: the XDG path in `.zshrc.pre.local`, today's path as the
+  fallback. The Mac is mid-migration (epic mar-f1hn in the vault): until its data
+  is moved, `~/.zshrc.pre.local` is in its `~/.config/dotfiles/skip`, because
+  linking it before then points zsh at directories that don't exist yet.
 - **Pure prompt** in `~/.local/share/zsh/pure` (Ubuntu) or `~/.zsh/pure` (macOS).
 - **NVM**: the default node version goes straight on `PATH`; `nvm.sh` only loads on
   first actual `nvm` call (~300ms saved per shell). `.nvmrc` auto-switching walks up

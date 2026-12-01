@@ -46,12 +46,14 @@ and nothing special about your home directory.
 ```
 home/                   Shared config, linked on every platform
   .zshrc                  sources ~/.zshrc.pre.local and ~/.zshrc.local
+  .zshrc.pre.local        XDG paths for oh-my-zsh, Pure, NVM, npm, history and caches
   .gitconfig              includes ~/.gitconfig.local
   .gitignore_global
   .tmux.conf
   .hushlogin
 macos/
   home/                   Linked on top of home/ on macOS
+    .zshenv               SHELL_SESSIONS_DISABLE=1 (no ~/.zsh_sessions)
     .zprofile             Homebrew shellenv
     .zshrc.local          VS Code as EDITOR, BSD ls colors, notif()
     .gitconfig.local      VS Code as editor/difftool/mergetool
@@ -67,7 +69,6 @@ macos/
 ubuntu/
   home/                   Linked on top of home/ on Ubuntu
     .zshenv               Stops Ubuntu's global compinit (one compinit, no ~/.zcompdump)
-    .zshrc.pre.local      XDG paths for oh-my-zsh, Pure, NVM, history and caches
     .zprofile
     .zshrc.local          vim as EDITOR
     .gitconfig.local      vim as editor (linked to ~/.config/git/config.local)
@@ -146,9 +147,11 @@ platform ones by name rather than being overwritten:
 
 - `home/.zshrc` sources `~/.zshrc.local` at the bottom, and `~/.zshrc.pre.local`
   at the top for anything that has to load before oh-my-zsh. Both are guarded, so
-  a platform that supplies neither costs nothing. Ubuntu uses the pre hook to put
-  oh-my-zsh, Pure, NVM, history and caches in XDG locations. The shared file falls
-  back to the old paths, which the Mac still uses.
+  a machine without them costs nothing. `.zshrc.pre.local` is itself shared
+  (`home/`): it puts oh-my-zsh, Pure, NVM, npm, history and caches in XDG
+  locations on every platform. The shared `.zshrc` falls back to the old paths on a
+  machine that hasn't linked it yet. Don't add a `<platform>/home/.zshrc.pre.local`:
+  it would replace the shared one.
 - `home/.gitconfig` ends with an `[include]` of `~/.gitconfig.local` (macOS) and
   `~/.config/git/config.local` (Ubuntu). A missing include is ignored, and git
   applies later values last, so the platform file wins.

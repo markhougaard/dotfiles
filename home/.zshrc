@@ -1,13 +1,12 @@
 # Shared zsh config, linked on every platform.
-# Platform-specific bits live in ~/.zshrc.pre.local and ~/.zshrc.local,
-# supplied by macos/home/ or ubuntu/home/ via link.sh.
+# Platform-specific bits live in ~/.zshrc.local, supplied by macos/home/ or
+# ubuntu/home/ via link.sh.
 
-# Hook for anything that must run before oh-my-zsh. No platform supplies one at
-# the moment; drop a .zshrc.pre.local in <platform>/home/ if a tool needs it.
+# XDG paths, set before oh-my-zsh needs them. Shared too (home/.zshrc.pre.local).
 [[ -f "$HOME/.zshrc.pre.local" ]] && source "$HOME/.zshrc.pre.local"
 
-# Path to your oh-my-zsh installation. Ubuntu's .zshrc.pre.local sets an XDG path;
-# without one (the Mac) it is the installer's default.
+# Path to your oh-my-zsh installation. .zshrc.pre.local sets an XDG path; without
+# it (a machine not yet migrated) it is the installer's default.
 export ZSH="${ZSH:-$HOME/.oh-my-zsh}"
 
 # Which plugins would you like to load?
@@ -32,7 +31,7 @@ ZSH_DISABLE_COMPFIX="true"
 
 source $ZSH/oh-my-zsh.sh
 
-# Ubuntu's .zshrc.pre.local sets an XDG path; otherwise NVM's default.
+# .zshrc.pre.local sets an XDG path; otherwise NVM's default.
 export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
 
 # Locate nvm.sh wherever this machine keeps it (git install, Homebrew, Intel Homebrew).
@@ -134,7 +133,7 @@ decode () {
 }
 
 # Pure prompt
-# PURE_DIR comes from Ubuntu's .zshrc.pre.local; otherwise the old location.
+# PURE_DIR comes from .zshrc.pre.local; otherwise the old location.
 fpath+=${PURE_DIR:-$HOME/.zsh/pure}
 autoload -U promptinit; promptinit
 prompt pure
