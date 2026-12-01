@@ -22,6 +22,7 @@
 .cache                 the XDG directories themselves
 dotfiles               this repo; link.sh and the docs expect ~/dotfiles
 dev                    the Mac's repos (Ubuntu's ~/work)
+transcribe-tools       scratch of the vault's transcribe-tools and transcribe-instagram skills; path hardcoded there
 
 # zsh, login and the shells' own files
 .zshenv                zsh reads startup files only from $ZDOTDIR, and setting that takes a ~/.zshenv
