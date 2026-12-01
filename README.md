@@ -152,9 +152,9 @@ platform ones by name rather than being overwritten:
   locations on every platform. The shared `.zshrc` falls back to the old paths on a
   machine that hasn't linked it yet. Don't add a `<platform>/home/.zshrc.pre.local`:
   it would replace the shared one.
-- `home/.gitconfig` ends with an `[include]` of `~/.gitconfig.local` (macOS) and
-  `~/.config/git/config.local` (Ubuntu). A missing include is ignored, and git
-  applies later values last, so the platform file wins.
+- `home/.gitconfig` ends with an `[include]` of `~/.config/git/config.local`, which
+  each platform links to its own `.gitconfig.local`. A missing include is ignored,
+  and git applies later values last, so the platform file wins.
 
 Anything genuinely shared — the `ghf`/`mk`/`decode` functions, the NVM lazy-loader
 and `.nvmrc` auto-switching, Pure prompt, plugin list — lives once in `home/`.

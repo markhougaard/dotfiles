@@ -58,9 +58,7 @@
 	new = green bold
 	whitespace = red reverse
 # Platform-specific overrides. Later values win, so this must stay last.
-# A missing include is ignored. Both platforms link theirs to
-# ~/.config/git/config.local (XDG, <platform>/links.conf). ~/.gitconfig.local is
-# where the Mac had it before its migration (mar-jadx): drop that line after.
+# Both platforms link theirs to ~/.config/git/config.local (XDG,
+# <platform>/links.conf). A missing include is ignored.
 [include]
-	path = ~/.gitconfig.local
 	path = ~/.config/git/config.local

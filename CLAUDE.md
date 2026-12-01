@@ -101,7 +101,7 @@ link.sh                 Symlinks home/ then <platform>/home/ into $HOME,
   linked, so the shared files load platform ones by name — `home/.zshrc` sources
   `~/.zshrc.pre.local` (top, before oh-my-zsh: the shared XDG paths) and
   `~/.zshrc.local` (bottom); `home/.gitconfig` ends with an `[include]` of
-  `~/.gitconfig.local` (macOS) and `~/.config/git/config.local` (Ubuntu). A
+  `~/.config/git/config.local`, which each platform links to its own file. A
   missing include is ignored. Put anything cross-platform in `home/`
   and only the divergence in the platform fragment.
 - **Oh-My-Zsh** with plugins: git, zsh-autosuggestions, zsh-syntax-highlighting, zsh-z.
@@ -113,10 +113,11 @@ link.sh                 Symlinks home/ then <platform>/home/ into $HOME,
   `${ZSH:-~/.oh-my-zsh}`, `${NVM_DIR:-~/.nvm}` and `${PURE_DIR:-~/.zsh/pure}`, so a
   machine that hasn't linked `.zshrc.pre.local` keeps working on the old paths.
   Keep that pattern: the XDG path in `.zshrc.pre.local`, today's path as the
-  fallback. The Mac is mid-migration (epic mar-f1hn in the vault): until its data
-  is moved, `~/.zshrc.pre.local` is in its `~/.config/dotfiles/skip`, because
-  linking it before then points zsh at directories that don't exist yet.
-- **Pure prompt** in `~/.local/share/zsh/pure` (Ubuntu) or `~/.zsh/pure` (macOS).
+  fallback. On a machine whose data still sits at the old paths, move the data
+  before linking `.zshrc.pre.local` (or list it in `~/.config/dotfiles/skip`
+  until then): linking it first points zsh at directories that don't exist yet.
+  The Mac was migrated 2026-12-01.
+- **Pure prompt** in `~/.local/share/zsh/pure`.
 - **NVM**: the default node version goes straight on `PATH`; `nvm.sh` only loads on
   first actual `nvm` call (~300ms saved per shell). `.nvmrc` auto-switching walks up
   the tree in pure zsh, so a `cd` into a directory without `.nvmrc` costs nothing.
@@ -171,4 +172,4 @@ link.sh                 Symlinks home/ then <platform>/home/ into $HOME,
   shows it as needing re-linking.
 - `z` comes only from the `zsh-z` plugin. The rupa/z formula was removed — both read
   the same file format, so one implementation covers both platforms. The data file
-  is `~/.z` on macOS and `~/.local/state/zsh/z` on Ubuntu (`ZSHZ_DATA`).
+  is `~/.local/state/zsh/z` (`ZSHZ_DATA`).
