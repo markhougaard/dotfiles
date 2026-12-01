@@ -8,6 +8,8 @@
 font-family = Input Mono
 font-size = 16
 
+theme = GitHub Dark
+
 # Left Option is Alt (tmux's M-arrow pane keys); right Option still types
 # @ { } [ ] | \ on the Danish layout. Same split as the iTerm2 profile.
 macos-option-as-alt = left
