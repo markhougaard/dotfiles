@@ -129,7 +129,7 @@ link.sh                 Symlinks home/ then <platform>/home/ into $HOME,
   fallback. On a machine whose data still sits at the old paths, move the data
   before linking `.zshrc.pre.local` (or list it in `~/.config/dotfiles/skip`
   until then): linking it first points zsh at directories that don't exist yet.
-  The Mac was migrated 2026-12-01.
+  The Mac's data is already at the XDG paths.
 - **Pure prompt** in `~/.local/share/zsh/pure`.
 - **NVM**: the default node version goes straight on `PATH`; `nvm.sh` only loads on
   first actual `nvm` call (~300ms saved per shell). `.nvmrc` auto-switching walks up
@@ -160,8 +160,8 @@ link.sh                 Symlinks home/ then <platform>/home/ into $HOME,
   instead.
 - Keep `macos/defaults.sh` content alone unless asked — it is hand-tuned, and it
   stays out of the automatic install path because it needs `sudo` and a logout.
-- Prefer guarding a path over hardcoding one. Several dead paths from an old
-  `/Users/marks` home directory were removed; don't reintroduce absolute user paths.
+- Prefer guarding a path over hardcoding one. Don't write absolute user paths
+  (`/Users/<name>`, `/home/<name>`); use `$HOME` or `~`.
 
 ## Development Notes
 
@@ -183,6 +183,6 @@ link.sh                 Symlinks home/ then <platform>/home/ into $HOME,
   unreliable with symlinks. VS Code's JSON files *are* symlinked; it writes through
   the link. If an update ever replaces one with a plain file, `./link.sh --dry-run`
   shows it as needing re-linking.
-- `z` comes only from the `zsh-z` plugin. The rupa/z formula was removed — both read
-  the same file format, so one implementation covers both platforms. The data file
-  is `~/.local/state/zsh/z` (`ZSHZ_DATA`).
+- `z` comes only from the `zsh-z` plugin, on both platforms; don't add the rupa/z
+  formula (it reads the same data file, so it would only duplicate the plugin). The
+  data file is `~/.local/state/zsh/z` (`ZSHZ_DATA`).

@@ -1,6 +1,6 @@
 # Ubuntu: the state a machine should be in
 
-This file replaces `ubuntu/install.sh`. It describes what a headless Ubuntu machine
+It describes what a headless Ubuntu machine
 looks like once these dotfiles are set up, how to check each part, and how to fix
 what doesn't match. It covers the user's environment, which is the same on every
 machine. These files add to it:
