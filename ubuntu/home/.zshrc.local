@@ -3,3 +3,9 @@
 # Editor
 export VISUAL="vim"
 export EDITOR="vim"
+
+# Keep vim's viminfo out of $HOME (ubuntu/AGENTS.md item 12). Ubuntu's vim 9.1 reads
+# no vimrc under ~/.config, so VIMINIT stands in for one: it loads vim's own
+# defaults.vim (what vim uses when there is no vimrc) and moves viminfo to
+# ~/.local/state/vim. Ubuntu only: on the Mac it would override a ~/.vimrc.
+export VIMINIT='source $VIMRUNTIME/defaults.vim | call mkdir($XDG_STATE_HOME."/vim", "p") | set viminfofile=$XDG_STATE_HOME/vim/viminfo'

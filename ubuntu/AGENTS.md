@@ -380,7 +380,7 @@ it, and what installed it if that can be found. Reinstalling it into `/usr/local
 |---|---|---|
 | config | `~/.config` | git, tmux (through `ubuntu/links.conf`), npm's userconfig |
 | data, programs | `~/.local/share`, `~/.local/bin` | oh-my-zsh, Pure, NVM, diff-so-fancy, ob |
-| state | `~/.local/state` | zsh history and `z`, less, node and python history, wget's HSTS file, `link.sh` backups |
+| state | `~/.local/state` | zsh history and `z`, less, node and python history, wget's HSTS file, `link.sh` backups; vim's viminfo comes from `VIMINIT` in `ubuntu/home/.zshrc.local` |
 | cache | `~/.cache` | the completion dump, oh-my-zsh's cache, npm's cache |
 
 - Check: the top of `$HOME` holds only the entries below. Anything else is
