@@ -13,6 +13,10 @@
 #     (markhougaard/coder-templates, docker/build/Dockerfile)
 #   - oh-my-zsh, its plugins, Pure, diff-so-fancy: below (AGENTS.md items 3, 5)
 #   - the links: link.sh ubuntu (item 6), with ob skipped (item 11)
+#   - Claude Code and tk: below (items 9, 10). The login comes from the template
+#     (CLAUDE_CODE_OAUTH_TOKEN), never from this repo
+#   - the private claude-config repo, cloned into claude/ like on every machine
+#     (README, "Claude Code config"), when GitHub is linked in Coder
 #
 # No prompts, no sudo. Safe to rerun: every step checks first and changes
 # nothing when its result is already there. Coder reruns it on every start.
@@ -74,7 +78,59 @@ if [[ "$(readlink "$HOME/.local/bin/diff-so-fancy" || true)" != "$DATA/diff-so-f
   say "linked  ~/.local/bin/diff-so-fancy"
 fi
 
-# Item 6: the links. Last, so nothing above can overwrite a linked file. The
-# oh-my-zsh installer writes its own ~/.zshrc on a fresh home; link.sh moves it
-# to ~/.local/state/dotfiles/backup/.
+# Item 9: Claude Code, to ~/.local/bin. It updates itself.
+if [[ -x "$HOME/.local/bin/claude" ]]; then
+  say "ok      ~/.local/bin/claude"
+else
+  curl -fsSL https://claude.ai/install.sh | bash
+  say "installed ~/.local/bin/claude"
+fi
+
+# Item 10: tk, the ticket CLI the claude-config hooks and skills call.
+if [[ -x "$HOME/.local/bin/ticket" ]]; then
+  say "ok      ~/.local/bin/ticket"
+else
+  curl -fsSL https://raw.githubusercontent.com/wedow/ticket/master/ticket -o "$HOME/.local/bin/ticket"
+  chmod +x "$HOME/.local/bin/ticket"
+  say "installed ~/.local/bin/ticket"
+fi
+if [[ "$(readlink "$HOME/.local/bin/tk" || true)" != ticket ]]; then
+  ln -sfn ticket "$HOME/.local/bin/tk"
+  say "linked  ~/.local/bin/tk"
+fi
+
+# claude-config (private): global CLAUDE.md, skills, hooks. The token comes from
+# Coder's GitHub external auth through git's GIT_ASKPASS, which Coder sets up.
+# Without a linked GitHub account that would wait for a browser login, so check
+# first and skip. The template requires the link, so a skip means something's off.
+if [[ -d "$REPO/claude/.git" ]]; then
+  git -C "$REPO/claude" pull --quiet --ff-only
+  say "ok      claude/ (claude-config)"
+elif command -v coder >/dev/null && coder external-auth access-token github >/dev/null 2>&1; then
+  git clone --quiet https://github.com/markhougaard/claude-config.git "$REPO/claude"
+  say "cloned  claude/ (claude-config)"
+else
+  say "SKIP    claude/ (claude-config): GitHub isn't linked in Coder"
+fi
+
+# Item 6: the links, after everything above, so no installer can overwrite a
+# linked file. The oh-my-zsh installer writes its own ~/.zshrc on a fresh home;
+# link.sh moves it to ~/.local/state/dotfiles/backup/. claude/ is linked when
+# it's there (claude/links.conf).
 zsh "$REPO/link.sh" ubuntu
+
+# The claude-config hooks, registered in ~/.claude/settings.json as on a Claude
+# host (ubuntu/roles/claude-host.md item 5), keeping any keys already there.
+# Only when no hooks are registered yet, so a rerun changes nothing.
+example="$REPO/claude/settings-hooks.example.json"
+settings="$HOME/.claude/settings.json"
+if [[ -f "$example" ]]; then
+  if [[ -f "$settings" ]] && jq -e '.hooks' "$settings" >/dev/null 2>&1; then
+    say "ok      ~/.claude/settings.json hooks"
+  else
+    mkdir -p "${settings%/*}"
+    jq -s '.[0] * .[1]' <(cat "$settings" 2>/dev/null || echo '{}') "$example" > "$settings.new"
+    mv "$settings.new" "$settings"
+    say "merged  claude-config hooks into ~/.claude/settings.json"
+  fi
+fi
