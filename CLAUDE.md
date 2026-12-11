@@ -65,6 +65,7 @@ ubuntu/
   metal.md              Applied on top on real hardware (placeholder)
   roles/                One file per job a machine can have; applied last
     claude-host.md
+    coder-host.md       Self-hosted Coder server + Docker (VM 103)
 link.sh                 Symlinks home/ then <platform>/home/ into $HOME,
                         then applies any links.conf
 ```

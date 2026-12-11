@@ -20,7 +20,8 @@ Pi), is described in that repo, not here.
   `vm.md` or `metal.md`, then the roles. Which roles is the user's call: use the ones
   the request names, and otherwise ask, listing `ubuntu/roles/`. In a check, a role
   whose unit is already installed counts as applying (`claude-rc.service` in
-  `~/.config/systemd/user/` means `claude-host.md`). Work through them in that
+  `~/.config/systemd/user/` means `claude-host.md`, an enabled system unit
+  `coder.service` means `coder-host.md`). Work through them in that
   order: this file, then `vm.md`/`metal.md`, then the roles.
 - **Exception: a Proxmox VE host** (Debian, `pveversion` runs). Read
   `ubuntu/roles/proxmox-host.md` first. It applies there whether or not the user
@@ -375,7 +376,7 @@ delete anything not covered by items 3–6 are **(ask)**.
 |---|---|
 | everything in `/usr` comes from a package | the command below prints nothing |
 | `/usr/local` has only the empty directories Ubuntu creates, or what a repo documents | `find /usr/local -mindepth 1 -not -type d -not -path /usr/local/man` prints nothing (or only documented files). `/usr/local/man -> share/man` is Ubuntu's, and the FHS allows it |
-| `/opt` has one directory per add-on package, each one documented by a repo | `ls -A /opt` is empty here. The server's `/opt/multisite` is documented by its repo |
+| `/opt` has one directory per add-on package, each one documented by a repo | `ls -A /opt` is empty here, except what a role or a repo documents: `/opt/containerd` on a Coder host (`roles/coder-host.md`), the server's `/opt/multisite` (its repo) |
 | `/` has only FHS directories | `ls -A /` lists nothing beyond `bin boot dev etc home lib lib64 lost+found media mnt opt proc root run sbin srv sys tmp usr var`. Allowed extras: `snap` (snapd creates it at first boot, before `vm.md` item 2 masks it; with no snaps it holds only snapd's read-only `README`, which no package owns), `swap.img` (the installer's swap file), `cdrom` |
 
 ```bash
