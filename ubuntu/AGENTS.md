@@ -243,8 +243,9 @@ back to `~/.oh-my-zsh` and `~/.zsh/pure` on a machine that hasn't linked it.
   and `systemctl --user is-active openssh-agent` = `active`. Fix: `install -m 644`
   it there, `systemctl --user daemon-reload && systemctl --user enable --now
   openssh-agent`. Without either, `home/.zshrc` falls back to `ssh-agent -s` in
-  every shell and those agents never exit: kill the `ssh-agent -s` ones no process
-  uses any more (one whose socket no `/proc/*/environ` names).
+  every shell that has `~/.ssh/id_ed25519` to load, and those agents never exit:
+  kill the `ssh-agent -s` ones no process uses any more (one whose socket no
+  `/proc/*/environ` names). Without a key it starts no agent (a Coder workspace).
 
 ## 9. Claude Code
 

@@ -66,6 +66,8 @@ ubuntu/
   roles/                One file per job a machine can have; applied last
     claude-host.md
     coder-host.md       Self-hosted Coder server + Docker (VM 103)
+install.sh              Coder workspaces only: oh-my-zsh, plugins, Pure,
+                        diff-so-fancy, then link.sh ubuntu (refuses without $CODER)
 link.sh                 Symlinks home/ then <platform>/home/ into $HOME,
                         then applies any links.conf
 ```

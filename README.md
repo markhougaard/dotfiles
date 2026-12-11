@@ -23,12 +23,20 @@ cd ~/dotfiles && ~/.local/bin/claude "apply ubuntu/AGENTS.md with roles/claude-h
 
 Name the roles the machine should have, or leave them out and Claude will ask.
 
-Ubuntu has no install script. `ubuntu/AGENTS.md` describes the state every machine
+An Ubuntu machine has no install script. `ubuntu/AGENTS.md` describes the state every machine
 should be in, with a check and a fix for each part, and Claude brings the machine
 into line. On top of it go `ubuntu/vm.md` or `ubuntu/metal.md`, picked with
 `systemd-detect-virt`, and a file in `ubuntu/roles/` for each job the machine has.
 To look for drift later, ask Claude to check the machine against
 `ubuntu/AGENTS.md`.
+
+A **Coder workspace** needs no step: the workspace template
+([markhougaard/coder-templates](https://github.com/markhougaard/coder-templates))
+runs `coder dotfiles` with this repo on every start. Coder clones it to
+`~/.config/coderv2/dotfiles` and runs `install.sh`, which installs oh-my-zsh, its
+plugins, Pure and diff-so-fancy, and runs `link.sh ubuntu`, without prompts or sudo.
+The apt tools and zsh as the login shell come from the workspace image. `install.sh`
+refuses to run outside a Coder workspace.
 
 Every Ubuntu machine has the same layout: this repo in `~/dotfiles`, every other
 repo in `~/work/<repo>`, and the Obsidian vault in `~/work/vault`. Nothing else is
@@ -171,7 +179,8 @@ and `.nvmrc` auto-switching, Pure prompt, plugin list — lives once in `home/`.
 profile, then offers to run `macos/defaults.sh`. Every step is guarded, so it is
 safe to re-run.
 
-**Ubuntu** has no install script. `ubuntu/AGENTS.md` covers apt packages
+**Ubuntu** machines have no install script (the root `install.sh` is only for Coder
+workspaces, above). `ubuntu/AGENTS.md` covers apt packages
 (including `gh`), zsh as the login shell, oh-my-zsh, its plugins and Pure, NVM,
 diff-so-fancy, `link.sh ubuntu`, GnuPG permissions, the systemd ssh-agent, Claude
 Code, `tk`, and `ob` with continuous Obsidian Sync of `~/work/vault`. `vm.md`

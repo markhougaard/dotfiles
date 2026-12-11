@@ -146,10 +146,13 @@ export GPG_TTY=$(tty)
 # SSH agent. Prefer systemd's per-user agent (Ubuntu: ssh-agent.socket), so
 # logins share one agent instead of each starting its own that never exits.
 # macOS sets SSH_AUTH_SOCK itself, so this block only runs as a fallback there.
+# Without a systemd agent, a shell starts its own agent only when there is a key
+# to put in it: a Coder workspace has neither, and would otherwise leave one
+# agent running per shell.
 if [ -z "$SSH_AUTH_SOCK" ] ; then
   if [ -S "${XDG_RUNTIME_DIR:-/nonexistent}/openssh_agent" ] ; then
     export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/openssh_agent"
-  else
+  elif [ -f "$HOME/.ssh/id_ed25519" ] ; then
     eval "$(ssh-agent -s)" >/dev/null
   fi
   [ -f "$HOME/.ssh/id_ed25519" ] && ! ssh-add -l >/dev/null 2>&1 && ssh-add "$HOME/.ssh/id_ed25519"
