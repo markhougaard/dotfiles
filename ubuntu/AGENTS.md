@@ -376,7 +376,7 @@ delete anything not covered by items 3–6 are **(ask)**.
 | everything in `/usr` comes from a package | the command below prints nothing |
 | `/usr/local` has only the empty directories Ubuntu creates, or what a repo documents | `find /usr/local -mindepth 1 -not -type d -not -path /usr/local/man` prints nothing (or only documented files). `/usr/local/man -> share/man` is Ubuntu's, and the FHS allows it |
 | `/opt` has one directory per add-on package, each one documented by a repo | `ls -A /opt` is empty here. The server's `/opt/multisite` is documented by its repo |
-| `/` has only FHS directories | `ls -A /` lists nothing beyond `bin boot dev etc home lib lib64 lost+found media mnt opt proc root run sbin srv sys tmp usr var`. Allowed extras: `snap` (snapd creates it; empty when there are no snaps), `swap.img` (the installer's swap file), `cdrom` |
+| `/` has only FHS directories | `ls -A /` lists nothing beyond `bin boot dev etc home lib lib64 lost+found media mnt opt proc root run sbin srv sys tmp usr var`. Allowed extras: `snap` (snapd creates it at first boot, before `vm.md` item 2 masks it; with no snaps it holds only snapd's read-only `README`, which no package owns), `swap.img` (the installer's swap file), `cdrom` |
 
 ```bash
 comm -23 \
