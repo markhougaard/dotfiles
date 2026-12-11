@@ -26,6 +26,9 @@ Pi), is described in that repo, not here.
   `ubuntu/roles/proxmox-host.md` first. It applies there whether or not the user
   names it, and it changes which items below apply (no NVM, Claude Code, tk or ob)
   and how (as root, without `sudo`).
+- **Then, on a new machine, settle item 11 before item 1:** does it run ob (its own
+  copy of the vault), or not? **(ask)**. The answer decides `nodejs`/`npm` in item 1
+  and whether `~/.config/dotfiles/skip` needs `~/.local/bin/ob` before item 6.
 - **Check** ("does this box match?"): run every check, change nothing, and report.
 - **Apply** ("set this box up", "make it match"): run every check, fix the ones that
   fail in the order listed, then run the checks again. Ask before any step marked
@@ -68,7 +71,7 @@ The same on every Ubuntu machine, VM or not:
 |---|---|
 | `~/dotfiles` | this repo (`link.sh` and the server's notes expect it here) |
 | `~/work` | Claude's working directory. Every other repo is cloned to `~/work/<repo>` |
-| `~/work/vault` | the Obsidian vault, kept in sync by ob (item 11) |
+| `~/work/vault` | the Obsidian vault, kept in sync by ob (item 11), on a machine that has it |
 | `~/.local/{bin,share,state}`, `~/.config`, `~/.cache` | user tools, config, data, state and cache (XDG, item 12) |
 | `~/.config/<service>/` | a service's credentials (`auth-header`, a token, plus any CA file). Secrets mode `600`, nothing tracked |
 
@@ -99,9 +102,10 @@ htop jq unzip gh fzf`, plus `nodejs npm` **only where item 11 applies**.
 - Check: `dpkg-query -W -f='${Status}\n' <pkg>` prints `install ok installed` for each.
 - Fix: `sudo apt update && sudo apt install -y <the missing ones>`
 - `nodejs` and `npm` are for ob (item 11), not for development. Use NVM for that.
-  Where another repo owns ob (item 11's first check), they aren't needed: don't
-  install them, and report a system node that's there anyway (it may belong to that
-  repo; the server has none on purpose).
+  Where item 11 is skipped (another repo owns ob, or the machine runs no ob), they
+  aren't needed: don't install them, and report a system node that's there anyway
+  (it may belong to that repo or to something else; the server has none on
+  purpose). Removing one is **(ask)**.
 - `fzf` drives the tmux command palette (prefix k, `tmux/palette.sh`).
 - `gh` is required: `ubuntu/home/.gitconfig.local` gets GitHub credentials from
   `/usr/bin/gh`. After installing it, the user runs `gh auth login` once (it's
@@ -130,8 +134,9 @@ back to `~/.oh-my-zsh` and `~/.zsh/pure` on a machine that hasn't linked it.
 - Check: each path exists (plugins and Pure are git checkouts).
 - `ZSH=` is how the installer is told where to install. Without it, it uses
   `~/.oh-my-zsh`.
-- Use `--keep-zshrc`: without it the installer writes its own `~/.zshrc`, and
-  item 6 then has to back it up.
+- `--keep-zshrc` only keeps a `~/.zshrc` that already exists. On a fresh machine
+  there is none, so the installer writes its own anyway, and item 6 moves it to the
+  backup folder when it links the real one. That's expected.
 - Found at the old paths (`~/.oh-my-zsh`, `~/.zsh/pure`)? `mv` them to the new
   ones, and `rmdir ~/.zsh`. Item 12 reports them until then.
 - None of these are pinned. They update themselves (oh-my-zsh) or by `git pull`.
@@ -145,9 +150,11 @@ back to `~/.oh-my-zsh` and `~/.zsh/pure` on a machine that hasn't linked it.
 - Fix:
   ```bash
   mkdir -p ~/.local/share/nvm
-  curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.41.0/install.sh | NVM_DIR=~/.local/share/nvm PROFILE=/dev/null bash
+  curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.41.0/install.sh | NVM_DIR=~/.local/share/nvm PROFILE=/dev/null npm_config_cache=~/.cache/npm bash
   ```
   The directory has to exist first: the installer refuses an `NVM_DIR` that doesn't.
+  `npm_config_cache` matters when a system node is already on `PATH`: the installer
+  then runs npm, which would write its logs to `~/.npm` (item 12 reports that).
   `PROFILE=/dev/null` stops it adding lines to `~/.zshrc` or `~/.bashrc`. The
   shared `home/.zshrc` already loads NVM lazily, and `~/.zshrc` is a link into this
   repo, so a line added there would show up in `git status`. If lines are there
@@ -272,6 +279,22 @@ shows a file under `/etc/systemd/system/`. If it does:
   doesn't have. Add the line if it's missing.
 - Never install or enable the user unit there: two `ob sync` processes on one vault
   conflict.
+
+**Then: does this machine run ob at all?** Not every machine needs its own sync.
+VM 101 reads the vault from a shared mount that CT 114 keeps in sync, and a
+machine that never needs the vault (a Coder host, a Proxmox host) has no vault.
+The marker is `~/.local/bin/ob` in `~/.config/dotfiles/skip` with no
+`obsidian-sync` system unit. If that's the case:
+
+- Skip the rest of this item. Report "no ob on this machine (skip file)".
+- No `nodejs`/`npm` for ob (item 1), and no user unit or linger for it.
+- `~/work/vault` either doesn't exist or is a mount kept in sync elsewhere. Never
+  run `ob` against it.
+
+On a new machine, whether it runs ob is **(ask)**. Only machines that need their
+own copy of the vault do. Every one is another Obsidian Sync device. To skip,
+create `~/.config/dotfiles/skip` with a comment saying why and the line
+`~/.local/bin/ob`, before item 6 links anything.
 
 **Node for ob.** ob uses `better-sqlite3`, a native addon compiled for one node
 ABI, so ob breaks on any other node major version. ob therefore always runs on

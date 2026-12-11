@@ -10,7 +10,10 @@ The settings a new VM needs so it boots ready for the bootstrap in `AGENTS.md`.
 Done in the Proxmox UI by the user, so there's nothing here to check from inside
 the VM except item 1.
 
-- Image: the Ubuntu LTS cloud image, with a cloud-init drive.
+- Image: the Ubuntu **26.04** LTS cloud image (`resolute-server-cloudimg-amd64.img`
+  from cloud-images.ubuntu.com, checked against its `SHA256SUMS`), with a
+  cloud-init drive. These files are written for 26.04: 24.04 has node 18 (ob needs
+  22, `AGENTS.md` item 11) and no `ssh-agent.socket` (item 8).
 - Cloud-init: user `mark`, your SSH public key, IP by DHCP (or a static address if
   the machine needs one), and upgrade packages on.
 - Hardware: 2 cores and 4 GB RAM is enough for a Claude host. Resize the disk to
