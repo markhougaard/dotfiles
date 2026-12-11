@@ -13,9 +13,11 @@
 # Regenerate the installed-state portion with: brew bundle dump --force
 
 # Third-party taps. Homebrew hides a tap's formulae from `brew leaves` until the
-# tap is trusted, so trust this one or `ticket` will look uninstalled:
+# tap is trusted, so trust these or `ticket` and `coder` will look uninstalled:
 #   brew trust --formula wedow/tools/ticket
+#   brew trust --formula coder/coder/coder
 tap "wedow/tools"
+tap "coder/coder"
 
 # Core Development Tools
 brew "git"                            # Version control
@@ -47,6 +49,7 @@ brew "ffmpeg"                         # Audio/video toolkit
 brew "ffmpeg@6"                       # Pinned older ffmpeg
 
 # Infrastructure
+brew "coder/coder/coder"              # Coder CLI (coder ssh to workspaces on VM 103). Mainline; the server may be a minor behind
 brew "hcloud"                         # Hetzner Cloud CLI
 brew "kubernetes-cli"                 # kubectl
 brew "postgresql@14"                  # Database
